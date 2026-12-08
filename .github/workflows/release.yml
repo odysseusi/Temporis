@@ -1,0 +1,156 @@
+name: Release
+
+# 只在推送 v* tag 时触发：生成 GitHub Release（双端 APK + SHA256SUMS）
+# 并把后端镜像推送到 GHCR（ghcr.io/<owner>/<repo>）。
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取源码
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 校验 tag 与三端版本号
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VER="$TAG"
+          APP_VER="$(sed -n 's/^APP_VERSION = "\([^"]*\)".*/\1/p' mvp-backend/app/state.py | head -1)"
+          TV_VER="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' temporis-native/app/build.gradle.kts | head -1)"
+          MOB_VER="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' temporis-native/app-mobile/build.gradle.kts | head -1)"
+          echo "tag=${TAG} version=${VER} backend=${APP_VER} tv=${TV_VER} mobile=${MOB_VER}"
+          [ "$VER" = "$APP_VER" ] || { echo "后端 APP_VERSION 与 tag 不一致"; exit 1; }
+          [ "$VER" = "$TV_VER" ] || { echo "TV versionName 与 tag 不一致"; exit 1; }
+          [ "$VER" = "$MOB_VER" ] || { echo "手机 versionName 与 tag 不一致"; exit 1; }
+          echo "VERSION=${VER}" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: 设置 JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 设置 Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: 安装 Android 35 与 build-tools 35
+        shell: bash
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: 注入签名密钥
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$KEYSTORE_B64" ] || { echo "缺少仓库 Secret: KEYSTORE_B64"; exit 1; }
+          mkdir -p temporis-native/keys
+          printf '%s' "$KEYSTORE_B64" | base64 -d > temporis-native/keys/temporis.jks
+          chmod 600 temporis-native/keys/temporis.jks
+
+      - name: 构建双端 release APK
+        shell: bash
+        env:
+          TEMPORIS_STORE_PWD: ${{ secrets.TEMPORIS_STORE_PWD }}
+          TEMPORIS_KEY_PWD: ${{ secrets.TEMPORIS_KEY_PWD }}
+        run: |
+          set -euo pipefail
+          [ -n "$TEMPORIS_STORE_PWD" ] || { echo "缺少仓库 Secret: TEMPORIS_STORE_PWD"; exit 1; }
+          [ -n "$TEMPORIS_KEY_PWD" ] || { echo "缺少仓库 Secret: TEMPORIS_KEY_PWD"; exit 1; }
+          cd temporis-native
+          chmod +x ./gradlew
+          ./gradlew :app:assembleRelease :app-mobile:assembleRelease --no-daemon --console=plain
+
+      - name: 校验签名并整理产物
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXPECTED=4bb1dea7e8c45baab3f588c3be34170a3c77a8be4fc171b56eafb4944f44024f
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          APKSIGNER="$SDK_ROOT/build-tools/35.0.0/apksigner"
+          TV_APK="$(find temporis-native/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*unsigned*' | head -1)"
+          MOB_APK="$(find temporis-native/app-mobile/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*unsigned*' | head -1)"
+          [ -n "$TV_APK" ] || { echo "未找到 TV APK"; exit 1; }
+          [ -n "$MOB_APK" ] || { echo "未找到手机 APK"; exit 1; }
+          for apk in "$TV_APK" "$MOB_APK"; do
+            GOT="$("$APKSIGNER" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+            [ "$GOT" = "$EXPECTED" ] || { echo "签名证书不匹配: $apk -> $GOT"; exit 1; }
+          done
+          TS="$(TZ=Asia/Shanghai date '+%Y%m%d-%H%M')"
+          mkdir -p dist
+          cp "$TV_APK" "dist/Temporis-TV-${TS}-release.apk"
+          cp "$MOB_APK" "dist/Temporis-Mobile-${TS}-release.apk"
+          sha256sum dist/*.apk > dist/SHA256SUMS.txt
+          echo "BUILD_TS=${TS}" >> "$GITHUB_ENV"
+          ls -lh dist/
+
+      - name: 登录 GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 构建并推送后端镜像
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "镜像: ${IMAGE}:${VERSION} 以及 ${IMAGE}:latest"
+          docker build -t "${IMAGE}:${VERSION}" -t "${IMAGE}:latest" ./mvp-backend
+          docker push "${IMAGE}:${VERSION}"
+          docker push "${IMAGE}:latest"
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: temporis-${{ github.ref_name }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: 创建 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Temporis ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            Temporis ${{ github.ref_name }} 自动发布。
+
+            - 版本：`${{ env.VERSION }}`
+            - 构建批次：`${{ env.BUILD_TS }}`（Asia/Shanghai）
+            - 来源提交：`${{ github.sha }}`
+            - 后端镜像：`${{ env.IMAGE }}:${{ env.VERSION }}`，同时更新 `:latest`
+            - Android 签名：正式证书 `CN=Temporis TV Reader`（SHA-256 `4bb1dea7…4024f`），可直接覆盖安装
+
+            产物：
+            - `Temporis-TV-<构建时间>-release.apk` — 电视端
+            - `Temporis-Mobile-<构建时间>-release.apk` — 手机端
+            - `SHA256SUMS.txt` — 校验值
+          files: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

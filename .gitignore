@@ -1,0 +1,70 @@
+# ===== 签名密钥 / 凭证（绝对不能进仓库）=====
+temporis-native/keys/
+**/*.jks
+**/*.keystore
+**/songloft_token.txt
+temporis-native/local.properties
+
+# ===== 后端运行环境 =====
+mvp-backend/.env
+mvp-backend/.env.*
+!mvp-backend/.env.example
+mvp-backend/.venv/
+mvp-backend/data/
+mvp-backend/.pytest-tmp/
+*.db
+*.db.bak
+*.log
+uvicorn.err
+__pycache__/
+**/__pycache__/
+**/*.pyc
+
+# ===== 构建产物与缓存 =====
+temporis-native/.gradle/
+temporis-native/.kotlin/
+temporis-native/app/build/
+temporis-native/app-mobile/build/
+**/.gradle/
+**/build/
+
+# ===== 二进制交付物（APK / 截图，走独立归档不进 Git）=====
+输出文档/APK/
+输出文档/截图/
+**/*.apk
+**/*.png
+**/*.jpg
+# 例外：应用图标与 TV 横幅属于源码资源，必须入库（二进制交付物/截图才忽略）
+!temporis-native/app/src/main/res/mipmap-*/
+!temporis-native/app/src/main/res/mipmap-*/*.png
+!temporis-native/app-mobile/src/main/res/mipmap-*/
+!temporis-native/app-mobile/src/main/res/mipmap-*/*.png
+!temporis-native/app/src/main/res/drawable-nodpi/banner.png
+# 例外：App 运行必需的皮肤/插画资源（没有它们 R.drawable.* 编译不过）
+!temporis-native/app/src/main/res/drawable*/
+!temporis-native/app/src/main/res/drawable*/*.png
+!temporis-native/app/src/main/res/drawable*/*.jpg
+!temporis-native/app/src/main/res/drawable*/*.webp
+!temporis-native/app-mobile/src/main/res/drawable*/
+!temporis-native/app-mobile/src/main/res/drawable*/*.png
+!temporis-native/app-mobile/src/main/res/drawable*/*.jpg
+!temporis-native/app-mobile/src/main/res/drawable*/*.webp
+# Logo 品牌资产（图标源图与规范，需随源码入库）
+!Logo/
+!Logo/**/*.png
+!Logo/**/*.md
+
+# ===== 工作区系统文件 =====
+.workbuddy/
+_trash-v010-20261205/
+*.tmp
+.tmp-*/
+.tmp-*.tar.gz
+.tmp-*.json
+
+# ===== 历史归档（已移出，留此防误加）=====
+_archive/
+
+# ===== 大体积可重建产物（脚本生成，不进 Git）=====
+# 分发包 tar.gz 由 distribution/build-dist.sh 生成
+输出文档/分发包/*.tar.gz
