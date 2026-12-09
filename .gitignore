@@ -1,0 +1,73 @@
+# ===== 签名密钥 / 凭证（绝对不能进仓库）=====
+frontend/native/keys/
+**/*.jks
+**/*.keystore
+**/songloft_token.txt
+frontend/native/local.properties
+
+# ===== 后端运行环境 =====
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.venv/
+backend/data/
+backend/.pytest-tmp/
+*.db
+*.db.bak
+*.log
+uvicorn.err
+__pycache__/
+**/__pycache__/
+**/*.pyc
+
+# ===== 构建产物与缓存 =====
+frontend/native/.gradle/
+frontend/native/.kotlin/
+frontend/native/app/build/
+frontend/native/app-mobile/build/
+**/.gradle/
+**/build/
+
+# ===== 二进制交付物（APK / 截图，走独立归档不进 Git）=====
+输出文档/APK/
+输出文档/截图/
+**/*.apk
+**/*.png
+**/*.jpg
+# 例外：应用图标与 TV 横幅属于源码资源，必须入库（二进制交付物/截图才忽略）
+!frontend/native/app/src/main/res/mipmap-*/
+!frontend/native/app/src/main/res/mipmap-*/*.png
+!frontend/native/app-mobile/src/main/res/mipmap-*/
+!frontend/native/app-mobile/src/main/res/mipmap-*/*.png
+!frontend/native/app/src/main/res/drawable-nodpi/banner.png
+# 例外：App 运行必需的皮肤/插画资源（没有它们 R.drawable.* 编译不过）
+!frontend/native/app/src/main/res/drawable*/
+!frontend/native/app/src/main/res/drawable*/*.png
+!frontend/native/app/src/main/res/drawable*/*.jpg
+!frontend/native/app/src/main/res/drawable*/*.webp
+!frontend/native/app-mobile/src/main/res/drawable*/
+!frontend/native/app-mobile/src/main/res/drawable*/*.png
+!frontend/native/app-mobile/src/main/res/drawable*/*.jpg
+!frontend/native/app-mobile/src/main/res/drawable*/*.webp
+# Logo 品牌资产（图标源图与规范，需随源码入库）
+!Logo/
+!Logo/**/*.png
+!Logo/**/*.md
+# 后台页面运行必需的 Logo / favicon（没有它们左上角图标会 404）
+!frontend/web/admin/assets/
+!frontend/web/admin/assets/*.png
+
+# ===== 工作区系统文件 =====
+.workbuddy/
+_trash-v010-20261205/
+*.tmp
+.tmp-*/
+.tmp-*.tar.gz
+.tmp-*.json
+
+# ===== 历史归档（已移出，留此防误加）=====
+_archive/
+
+# ===== 大体积可重建产物（脚本生成，不进 Git）=====
+# 分发包 tar.gz 由 distribution/build-dist.sh 生成
+输出文档/分发包/*.tar.gz
