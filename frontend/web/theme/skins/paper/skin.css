@@ -1,0 +1,252 @@
+/* ============================================================
+   SKIN · paper
+   「晨光纸感」皮肤包：米白底、墨绿主色、扁平柔和阴影。
+   与 storybook 完全不同的视觉语言，用来验证换肤是真的换肤。
+   ============================================================ */
+
+html[data-skin="paper"]{
+  /* ---------- 画布 ---------- */
+  --bg-0:#F4EDE2; --bg-1:#FBF6EE; --bg-2:#FFFFFF; --bg-3:#EADECB;
+  --panel:#FFFFFF; --panel-2:#FBF6EE; --panel-3:#F3E9DA;
+
+  /* ---------- 文字 ---------- */
+  --txt:#3A2A1E; --txt-2:#5E4C3B; --txt-3:#7A6754; --txt-4:#95826C;
+  --txt-on-accent:#2E2118;
+  --title-fg:#2E2118;
+  --ink:#3A2A1E;
+  --ink-2:#8C7A66;
+  --ink-dim:58,42,30;
+  --card-fg:#3A2A1E;
+  --cream-bg:#F7EFE2;
+  --on-accent-btn:#FFFDF8;
+
+  /* ---------- 主色 ---------- */
+  --orange:#E8A65B; --orange-hi:#F5C083; --orange-lo:#C9873C;
+  --coral:#C9614F;  --coral-hi:#E08974;  --coral-lo:#A54A3B;
+  --gold:#E5B84B;   --gold-hi:#F5D685;   --gold-lo:#C39A33;
+  --sage:#4F7A63;   --sage-lo:#3C5F4C;
+  --sky:#6E9BB5;    --sky-lo:#527E97;
+  --rose:#C9614F;
+
+  /* ---------- 渐变（浅色皮肤不用强渐变，靠色块与描边） ---------- */
+  --g-orange:linear-gradient(180deg,#F5C083 0%,#E8A65B 100%);
+  --g-coral:linear-gradient(180deg,#E08974 0%,#C9614F 100%);
+  --g-gold:linear-gradient(180deg,#F5D685 0%,#E5B84B 100%);
+  --g-sage:linear-gradient(180deg,#7BA48C 0%,#4F7A63 100%);
+  --g-sky:linear-gradient(180deg,#93B9CE 0%,#6E9BB5 100%);
+  --g-cream:linear-gradient(180deg,#FFFFFF 0%,#FBF4E8 100%);
+  --g-cream-deep:linear-gradient(180deg,#FFFFFF 0%,#FDF8F0 100%);
+  --g-cream-book:linear-gradient(180deg,#FFFFFF 0%,#FDF8F0 100%);
+  --g-panel:linear-gradient(180deg,#FFFFFF 0%,#FDFAF5 100%);
+  --g-panel-hi:linear-gradient(180deg,#FFFFFF 0%,#F7EEE0 100%);
+  --g-tabbar:linear-gradient(180deg, rgba(255,255,255,.98), rgba(250,244,234,.98));
+  --g-page:
+    radial-gradient(120% 60% at 80% 0%, rgba(232,166,91,.16) 0%, transparent 60%),
+    linear-gradient(180deg,#FBF6EE 0%,#F4EDE2 50%,#EDE2D1 100%);
+
+  /* 三色课程卡：浅底 + 深字 */
+  --g-lesson-a:linear-gradient(180deg,#FADCC0 0%,#F3C7A0 100%);
+  --g-lesson-b:linear-gradient(180deg,#F9EBC0 0%,#EFDB9C 100%);
+  --g-lesson-c:linear-gradient(180deg,#F8D3CB 0%,#EFB9AC 100%);
+
+  /* 主按钮 */
+  --g-cta:linear-gradient(180deg,#5B8A70 0%,#4F7A63 100%);
+  --g-cta-big:linear-gradient(180deg,#5B8A70 0%,#4F7A63 100%);
+  --cta-drop:#3C5F4C;
+
+  /* 奖励面板 */
+  --g-reward:linear-gradient(180deg,#FBE7D2 0%,#F5D6B4 100%);
+  --reward-border:rgba(201,135,60,.28);
+  --reward-fg:#8A4B12;
+
+  /* 覆盖层：浅色皮肤用「提亮」而非压暗 */
+  --g-veil:
+    radial-gradient(90% 50% at 70% 0%, rgba(255,255,255,.55) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(251,246,238,.42) 0%, rgba(251,246,238,.72) 46%,
+                    rgba(244,237,226,.90) 70%, #F4EDE2 100%);
+  --g-veil-plain:
+    radial-gradient(90% 50% at 20% 0%, rgba(232,166,91,.14) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(251,246,238,.55) 0%, rgba(244,237,226,.92) 60%,
+                    #F4EDE2 100%);
+  --bg-filter:brightness(1.02) saturate(.78) sepia(.10);
+  --bg-filter-plain:brightness(1.06) saturate(.40) opacity(.20);
+
+  /* ---------- 线 / 高光 / 阴影：扁平柔和 ---------- */
+  --line:rgba(58,42,30,.10);
+  --line-strong:rgba(58,42,30,.18);
+  --line-dark:rgba(58,42,30,.22);
+  --hi:inset 0 1px 0 rgba(255,255,255,.9);
+  --hi-soft:inset 0 1px 0 rgba(255,255,255,.7);
+  --hi-bottom:inset 0 -2px 0 rgba(58,42,30,.04);
+  --sh-1:0 1px 2px rgba(58,42,30,.06), 0 2px 6px rgba(58,42,30,.05);
+  --sh-2:0 1px 3px rgba(58,42,30,.07), 0 6px 16px rgba(58,42,30,.07);
+  --sh-3:0 2px 6px rgba(58,42,30,.08), 0 14px 30px rgba(58,42,30,.10);
+  --sh-inset:inset 0 2px 6px rgba(58,42,30,.10);
+
+  /* ---------- RGB 三元组 ---------- */
+  --rgb-shade:58,42,30;
+  --rgb-deep:46,33,23;
+  --rgb-black:30,22,16;
+  --rgb-cream:255,255,255;
+  --rgb-white:255,255,255;
+  --rgb-orange:232,166,91;
+  --rgb-gold:229,184,75;
+  --rgb-brown:160,120,80;
+  --rgb-wood:200,178,150;
+  --rgb-wood2:210,192,168;
+  --rgb-cta:79,122,99;
+  --rgb-coral-deep:165,74,59;
+  --rgb-orange-deep:201,135,60;
+  --rgb-gold-deep:195,154,51;
+  --rgb-sage-hi:123,164,140;
+  --rgb-sky:110,155,181;
+
+  /* ---------- 结构数值：更小圆角、更薄厚度 ---------- */
+  --r-xs:8px; --r-sm:12px; --r-md:16px; --r-lg:20px; --r-xl:24px; --r-pill:999px;
+  --card-r-lg:20px; --cream-r:24px;
+  --btn-h:60px; --btn-r:16px;
+  --tab-h:74px;
+  --thick:1px;
+  --drop-1:1px; --drop-2:2px; --drop-3:3px;
+
+  /* ---------- 字体：同族但更克制 ---------- */
+  --f-display:"Nunito","Segoe UI Variable Display","Segoe UI",system-ui,
+              -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --f-ui:"Nunito","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --f-num:"Baloo 2","Nunito","SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+  --fs-display:40px; --fs-h1:32px; --fs-h2:23px; --fs-h3:19px;
+  --fs-body:16px; --fs-sm:14px; --fs-xs:12px; --fs-micro:10.5px;
+  --gutter:20px; --safe-top:0px;
+
+  --bar-track:rgba(58,42,30,.12);
+  --hairline:rgba(58,42,30,.14);
+  --switch-knob:#FFFDF8;
+
+  --img-bg:url("assets/bg-morning.jpg");
+}
+
+/* 浅色皮肤：plain 屏（Progress / Me）不铺照片，避免天空亮部形成横带 */
+html[data-skin="paper"] .screen-in.plain .sb-bg{ display:none; }
+
+/* 纸感的卡片不靠 inset 高光，只用极轻外阴影（浅底上 inset 白会形成横带） */
+html[data-skin="paper"] .me-list,
+html[data-skin="paper"] .me-id,
+html[data-skin="paper"] .pg-card,
+html[data-skin="paper"] .sb-trophy,
+html[data-skin="paper"] .sb-tabbar,
+html[data-skin="paper"] .sb-streak,
+html[data-skin="paper"] .sb-word,
+html[data-skin="paper"] .pw{
+  box-shadow:0 1px 2px rgba(58,42,30,.06), 0 4px 14px rgba(58,42,30,.06);
+}
+
+/* Me 页：浅底上多层渐变会出现色阶带，改用纯色面板 + 单层暖光 */
+html[data-skin="paper"] .me-id{
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(232,166,91,.16) 0%, transparent 58%),
+    #FFFFFF;
+}
+html[data-skin="paper"] .me-list{ background:#FFFDF9; }
+
+/* Me 页分组标题：用长属性替代 font 简写，避免变量含换行导致整条声明失效 */
+html[data-skin="paper"] .me-sec{
+  font-size:11.5px; line-height:1.4; letter-spacing:.16em; font-weight:800;
+  color:#95826C;
+}
+/* 浅底需要更明确的卡片边界，否则白卡与米底混成一片 */
+html[data-skin="paper"] .me-id,
+html[data-skin="paper"] .me-list,
+html[data-skin="paper"] .pg-card,
+html[data-skin="paper"] .sb-streak,
+html[data-skin="paper"] .sb-trophy{
+  box-shadow:0 1px 1px rgba(58,42,30,.05), 0 6px 16px rgba(58,42,30,.07);
+  border:1px solid rgba(58,42,30,.05);
+}
+
+/* 纸皮肤：资料卡收紧内边距，避免白色卡片下半部空荡 */
+html[data-skin="paper"] .me-id{ padding:13px 15px; }
+/* 分组标题强制占位，防止被 flex 压缩后文字溢出 */
+html[data-skin="paper"] .me-sec{
+  min-height:24px; display:flex; align-items:flex-end;
+  margin:22px 18px 9px; padding-bottom:6px;
+}
+
+
+/* 纸皮肤描边与行高略占空间，奖励卡再收 2px 内边距，避免圆角被底栏压住 */
+html[data-skin="paper"] .sb-trophy{ padding:16px 18px; }
+html[data-skin="paper"] .pg-card{ margin-bottom:10px; }
+
+/* 纸皮肤行高略高，阅读页底部控件再收一点，保证按钮不被屏幕底边裁掉 */
+html[data-skin="paper"] .rd-ctrl{ padding-bottom:6px; }
+html[data-skin="paper"] .me-ava, html[data-skin="paper"] .ava{ }
+
+/* 纸皮肤的米白大卡与页面底同属暖白系，必须靠描边与投影把层次拉回来 */
+html[data-skin="paper"]{
+  --g-cream-deep:linear-gradient(180deg,#FFFFFF 0%,#FFFCF5 58%,#FDF4E4 100%);
+  --g-cream-book:linear-gradient(180deg,#FFFFFF 0%,#FFFDF8 58%,#FDF5E7 100%);
+}
+html[data-skin="paper"] .cream,
+html[data-skin="paper"] .rd-book{
+  border:1.5px solid rgba(58,42,30,.10);
+  box-shadow:0 2px 0 rgba(58,42,30,.06), 0 14px 30px rgba(58,42,30,.10);
+}
+html[data-skin="paper"] .rd-book .line{ padding:10px 16px 12px; }
+
+/* 纸皮肤底图靠下取景，让晨雾山丘多露一点，避免顶部一片惨白 */
+html[data-skin="paper"] .sb-bg{ background-position:center 72%; }
+
+html[data-skin="paper"]{ --bg-filter-dim:brightness(1.0) saturate(.70) sepia(.14); }
+
+/* ============================================================
+   真机 App（app.css）兼容别名（浅色版）
+   ============================================================ */
+html[data-skin="paper"]{
+  --a-violet:#E8A65B; --a-violet-hi:#C9873C;
+  --a-violet-soft:#FBEEDF; --a-violet-ink:#A9631F;
+  --a-amber:#B98A2A;  --a-amber-soft:#FCF4DE;
+  --a-blue:#527E97;   --a-blue-soft:#E8F1F6;
+  --a-green:#4F7A63;  --a-green-soft:#E6F0EB;
+  --a-rose:#C9614F;   --a-rose-soft:#F8E7E3;
+  --a-line2:rgba(58,42,30,.06);
+  --a-switch-knob:#FFFFFF;
+  --a-sh:0 8px 24px rgba(58,42,30,.10);
+  --a-shl:0 1px 3px rgba(58,42,30,.07);
+}
+html[data-skin="paper"]{
+  --a-veil:linear-gradient(180deg, rgba(250,246,238,.92) 0%, rgba(249,244,235,.78) 16%, rgba(248,242,232,.58) 33%, rgba(246,240,229,.72) 56%, rgba(244,237,226,.94) 86%, rgba(243,235,224,.98) 100%);
+}
+
+
+/* 今日页胶囊卡底色（浅色版：低饱和） */
+html[data-skin="paper"]{
+  --pill-video:#F3C08A;
+  --pill-review:#F5DA96;
+  --pill-audio:#BFDDEA;
+  --pill-doc:#F4C3B2;
+}
+
+/* ============================================================
+   管理后台（admin）专用 token · 纸感浅色版
+   ============================================================ */
+html[data-skin="paper"]{
+  /* 背景：TV 端同款壁纸 + 晨光纸感遮罩；保留白色纸感基调，
+     透明度数值（.80/.86/.88、顶栏 .88、遮罩 .26→.38）与 forest / night / storybook 对齐 */
+  --ad-bg:radial-gradient(120% 60% at 80% 0%,rgba(0,0,0,.05) 0%,transparent 60%),linear-gradient(180deg,#FBF6EE 0%,#F4EDE2 100%);
+  --ad-wallpaper:url("/theme/skins/paper/assets/bg-tv.jpg");
+  --ad-topbar-bg:rgba(255,253,248,.88);
+  --ad-veil:linear-gradient(180deg,rgba(251,246,238,.26) 0%,rgba(244,237,226,.38) 100%);
+  --ad-side:rgba(255,255,255,.86);
+  --ad-side-2:rgba(243,233,218,.88);
+  --ad-side-ink:#3A2A1E;
+  --ad-side-ink-2:#7A6754;
+  --ad-card:rgba(255,255,255,.80);
+  --ad-card-2:rgba(251,246,238,.86);
+  --ad-card-3:rgba(243,233,218,.88);
+  --ad-ink:#3A2A1E;
+  --ad-ink-2:#5E4C3B;
+  --ad-ink-3:#95826C;
+  --ad-line:rgba(58,42,30,.10);
+  --ad-line-soft:rgba(58,42,30,.06);
+  --ad-on-cta:#FFFDF8;
+  --ad-shadow:0 1px 2px rgba(58,42,30,.06),0 6px 16px rgba(58,42,30,.07);
+}

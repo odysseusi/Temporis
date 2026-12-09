@@ -1,0 +1,34 @@
+# Docker 构建上下文为仓库根目录（docker build -f backend/Dockerfile .）
+# Dockerfile 只 COPY backend/ 代码与 frontend/web/ 静态页；这里排除无关的开发/运行态产物。
+.git
+.gitignore
+.dockerignore
+.workbuddy/
+
+# 后端开发/运行态产物
+backend/.venv
+backend/.pytest-tmp
+backend/__pycache__
+backend/**/__pycache__
+backend/**/*.pyc
+backend/**/*.pyo
+backend/data/
+backend/backups/
+backend/**/*.bak*
+backend/tests/
+backend/test_*.py
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/pytest.ini
+backend/start-local.sh
+
+# 前台原生工程与 Gradle 构建产物不进镜像（web 静态资源全部保留）
+frontend/native/
+**/build/
+**/.gradle/
+
+# 其他顶层目录
+distribution/
+docs/
+Logo/
