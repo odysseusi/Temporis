@@ -1,0 +1,46 @@
+services:
+  mvp-backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: mvp-backend:v0.2.0
+    container_name: mvp-backend
+    restart: unless-stopped
+    ports:
+      - "8899:8899"    # 学习系统后端 + 管理台
+      - "58091:58091"  # Songloft 音乐服务器（小爱音箱链路）
+    volumes:
+      # 主程序数据（SQLite 学习库、token、备份）
+      - ./data:/app/data
+      # Songloft 数据（小米账号登录态、插件、曲库索引）—— 从原 songloft 容器迁移
+      - ./songloft-data:/opt/songloft/data
+      - ./songloft-music:/opt/songloft/music
+      # 飞牛外接存储（/dev/sdb1）的 kids 目录由 NAS 导出为 NFS，PVE 挂在 /mnt/fnos-ext，
+      # 再映射成代码默认媒体根 /vol00/HGST HTS541010A9E680/kids。
+      - /mnt/fnos-ext:/vol00/HGST HTS541010A9E680/kids:ro
+    environment:
+      TZ: Asia/Shanghai
+      # ---- 四类媒体路径：以后换目录只改这里，不用改代码 ----
+      MEDIA_ROOT: /vol00/HGST HTS541010A9E680/kids
+      VIDEO_ROOTS: /vol00/HGST HTS541010A9E680/kids/1.0 Video
+      AUDIO_ROOTS: /vol00/HGST HTS541010A9E680/kids/2.0 Audio
+      BOOK_ROOTS: /vol00/HGST HTS541010A9E680/kids/3.0 Book
+      EXTRA_VIDEO_ROOTS: /vol00/HGST HTS541010A9E680/kids/1.0 Video,/vol00/HGST HTS541010A9E680/kids/4.0 Movie
+      # ---- Songloft（同容器内 127.0.0.1，不经宿主端口）----
+      # 账号口令与设备标识必须由 .env 提供；无代码兜底弱口令，未配置时音箱登录会明确报错。
+      SONGLOFT_BASE: http://127.0.0.1:58091
+      SONGLOFT_ADMIN_USER: ${SONGLOFT_ADMIN_USER:-admin}
+      SONGLOFT_ADMIN_PASSWORD: ${SONGLOFT_ADMIN_PASSWORD:-}
+      SONGLOFT_ACCOUNT_ID: ${SONGLOFT_ACCOUNT_ID:-36452450}
+      SONGLOFT_DEVICE_ID: ${SONGLOFT_DEVICE_ID:-bc19b057-1d2f-48c9-ba2b-336a88c63c3b}
+      SONGLOFT_TOKEN_FILE: /app/data/songloft_token.txt
+      # Songloft 曲库根目录：指向 NAS 的 2.0 Audio（容器内已有 kids 只读挂载）
+      SONGLOFT_MUSIC_ROOT: "/vol00/HGST HTS541010A9E680/kids/2.0 Audio"
+    labels:
+      - "com.docker.compose.project=mvp-backend"
+      - "com.docker.compose.service=mvp-backend"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
