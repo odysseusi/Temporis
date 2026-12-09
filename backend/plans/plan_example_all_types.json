@@ -1,0 +1,392 @@
+{
+  "plan_id": "kids-en-pilot",
+  "plan_version": 100,
+  "profile_id": "p-kids",
+  "start_date": "2027-01-04",
+  "end_date": "2027-01-10",
+  "daily_budget_min": 30,
+  "max_budget_min": 45,
+  "buffer_days": 2,
+  "hard_deadline": "2027-01-12",
+  "rest_dates": [
+    "2027-01-10"
+  ],
+  "days": [
+    {
+      "date": "2027-01-04",
+      "tasks": [
+        {
+          "id": "v100-0104-r01",
+          "kind": "video",
+          "title": "【复习】Yakka Dee S1 E01 · Banana（D+1 间隔复习）",
+          "resource_ref": "/vol00/media/video/yakka-s1e01.mp4",
+          "duration_min": 3,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "review",
+            "slot_time": "07:30",
+            "cycle": "spaced",
+            "review_due": "2027-01-04",
+            "review_interval_days": 1,
+            "source_task_id": "v100-0104-v01"
+          }
+        },
+        {
+          "id": "v100-0104-v01",
+          "kind": "video",
+          "title": "【学习】Yakka Dee S1 E02 · Dog",
+          "resource_ref": "/vol00/media/video/yakka-s1e02.mp4",
+          "duration_min": 5,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "learn",
+            "slot_time": "16:00",
+            "cycle": "weekdays"
+          }
+        },
+        {
+          "id": "v100-0104-a01",
+          "kind": "audio",
+          "title": "【听力】Yakka Dee 音频 E01 · A",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/cartoon/01 Yakka Dee S1-6-Spec-ABC/Yakka.Dee.Audio/Learn ABC/Yakka.Dee.Spec.E01.A.mp3",
+          "duration_min": 3,
+          "sequence_group": "yakka-audio",
+          "depends_on": [],
+          "meta": {
+            "task_category": "listening",
+            "slot_time": "19:00",
+            "cycle": "daily"
+          }
+        },
+        {
+          "id": "v100-0104-d01",
+          "kind": "document",
+          "title": "【绘本】海尼曼 GK · Eggs",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/08 Eggs.pdf",
+          "duration_min": 4,
+          "sequence_group": "hnnman-gk",
+          "depends_on": [],
+          "meta": {
+            "book_path": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/08 Eggs.pdf",
+            "task_category": "picturebook",
+            "slot_time": "20:00",
+            "cycle": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "tasks": [
+        {
+          "id": "v100-0105-r01",
+          "kind": "video",
+          "title": "【复习】Yakka Dee S1 E01 · Banana（D+2 间隔复习）",
+          "resource_ref": "/vol00/media/video/yakka-s1e01.mp4",
+          "duration_min": 3,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "review",
+            "slot_time": "07:30",
+            "cycle": "spaced",
+            "review_due": "2027-01-05",
+            "review_interval_days": 2,
+            "source_task_id": "v100-0104-v01"
+          }
+        },
+        {
+          "id": "v100-0105-v01",
+          "kind": "video",
+          "title": "【学习】Yakka Dee S1 E03 · Cat",
+          "resource_ref": "/vol00/media/video/yakka-s1e03.mp4",
+          "duration_min": 5,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "learn",
+            "slot_time": "16:00",
+            "cycle": "weekdays"
+          }
+        },
+        {
+          "id": "v100-0105-a01",
+          "kind": "audio",
+          "title": "【听力】Yakka Dee 音频 E02 · B",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/cartoon/01 Yakka Dee S1-6-Spec-ABC/Yakka.Dee.Audio/Learn ABC/Yakka.Dee.Spec.E02.B.mp3",
+          "duration_min": 3,
+          "sequence_group": "yakka-audio",
+          "depends_on": [],
+          "meta": {
+            "task_category": "listening",
+            "slot_time": "19:00",
+            "cycle": "daily"
+          }
+        },
+        {
+          "id": "v100-0105-d01",
+          "kind": "document",
+          "title": "【绘本】海尼曼 GK · Where Things Grow",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/09 Where Things Grow.pdf",
+          "duration_min": 4,
+          "sequence_group": "hnnman-gk",
+          "depends_on": [],
+          "meta": {
+            "book_path": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/09 Where Things Grow.pdf",
+            "task_category": "picturebook",
+            "slot_time": "20:00",
+            "cycle": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-01-06",
+      "tasks": [
+        {
+          "id": "v100-0106-r01",
+          "kind": "video",
+          "title": "【复习】Yakka Dee S1 E01 · Banana（D+4 间隔复习）",
+          "resource_ref": "/vol00/media/video/yakka-s1e01.mp4",
+          "duration_min": 3,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "review",
+            "slot_time": "07:30",
+            "cycle": "spaced",
+            "review_due": "2027-01-06",
+            "review_interval_days": 4,
+            "source_task_id": "v100-0104-v01"
+          }
+        },
+        {
+          "id": "v100-0106-v01",
+          "kind": "video",
+          "title": "【学习】Yakka Dee S1 E04 · Ball",
+          "resource_ref": "/vol00/media/video/yakka-s1e04.mp4",
+          "duration_min": 5,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "learn",
+            "slot_time": "16:00",
+            "cycle": "weekdays"
+          }
+        },
+        {
+          "id": "v100-0106-a01",
+          "kind": "audio",
+          "title": "【听力】Yakka Dee 音频 E03 · C",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/cartoon/01 Yakka Dee S1-6-Spec-ABC/Yakka.Dee.Audio/Learn ABC/Yakka.Dee.Spec.E03.C.mp3",
+          "duration_min": 3,
+          "sequence_group": "yakka-audio",
+          "depends_on": [],
+          "meta": {
+            "task_category": "listening",
+            "slot_time": "19:00",
+            "cycle": "daily"
+          }
+        },
+        {
+          "id": "v100-0106-d01",
+          "kind": "document",
+          "title": "【绘本】海尼曼 GK · Going To School",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/10 Going To School.pdf",
+          "duration_min": 4,
+          "sequence_group": "hnnman-gk",
+          "depends_on": [],
+          "meta": {
+            "book_path": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/10 Going To School.pdf",
+            "task_category": "picturebook",
+            "slot_time": "20:00",
+            "cycle": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "tasks": [
+        {
+          "id": "v100-0107-r01",
+          "kind": "video",
+          "title": "【复习】Yakka Dee S1 E01 · Banana（D+7 间隔复习）",
+          "resource_ref": "/vol00/media/video/yakka-s1e01.mp4",
+          "duration_min": 3,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "review",
+            "slot_time": "07:30",
+            "cycle": "spaced",
+            "review_due": "2027-01-07",
+            "review_interval_days": 7,
+            "source_task_id": "v100-0104-v01"
+          }
+        },
+        {
+          "id": "v100-0107-v01",
+          "kind": "video",
+          "title": "【学习】Yakka Dee S1 E05 · Red",
+          "resource_ref": "/vol00/media/video/yakka-s1e05.mp4",
+          "duration_min": 5,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "learn",
+            "slot_time": "16:00",
+            "cycle": "weekdays"
+          }
+        },
+        {
+          "id": "v100-0107-a01",
+          "kind": "audio",
+          "title": "【听力】Yakka Dee 音频 E04 · D",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/cartoon/01 Yakka Dee S1-6-Spec-ABC/Yakka.Dee.Audio/Learn ABC/Yakka.Dee.Spec.E04.D.mp3",
+          "duration_min": 3,
+          "sequence_group": "yakka-audio",
+          "depends_on": [],
+          "meta": {
+            "task_category": "listening",
+            "slot_time": "19:00",
+            "cycle": "daily"
+          }
+        },
+        {
+          "id": "v100-0107-d01",
+          "kind": "document",
+          "title": "【绘本】海尼曼 GK · Flying",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/11 Flying.pdf",
+          "duration_min": 4,
+          "sequence_group": "hnnman-gk",
+          "depends_on": [],
+          "meta": {
+            "book_path": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/11 Flying.pdf",
+            "task_category": "picturebook",
+            "slot_time": "20:00",
+            "cycle": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "tasks": [
+        {
+          "id": "v100-0108-r01",
+          "kind": "video",
+          "title": "【复习】Yakka Dee S1 E01 · Banana（D+15 间隔复习）",
+          "resource_ref": "/vol00/media/video/yakka-s1e01.mp4",
+          "duration_min": 3,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "review",
+            "slot_time": "07:30",
+            "cycle": "spaced",
+            "review_due": "2027-01-08",
+            "review_interval_days": 15,
+            "source_task_id": "v100-0104-v01"
+          }
+        },
+        {
+          "id": "v100-0108-v01",
+          "kind": "video",
+          "title": "【学习】Yakka Dee S1 E06 · Sun",
+          "resource_ref": "/vol00/media/video/yakka-s1e06.mp4",
+          "duration_min": 5,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "learn",
+            "slot_time": "16:00",
+            "cycle": "weekdays"
+          }
+        },
+        {
+          "id": "v100-0108-a01",
+          "kind": "audio",
+          "title": "【听力】Yakka Dee 音频 E05 · E",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/cartoon/01 Yakka Dee S1-6-Spec-ABC/Yakka.Dee.Audio/Learn ABC/Yakka.Dee.Spec.E05.E.mp3",
+          "duration_min": 3,
+          "sequence_group": "yakka-audio",
+          "depends_on": [],
+          "meta": {
+            "task_category": "listening",
+            "slot_time": "19:00",
+            "cycle": "daily"
+          }
+        },
+        {
+          "id": "v100-0108-d01",
+          "kind": "document",
+          "title": "【绘本】海尼曼 GK · At the Fair",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/12 At the Fair.pdf",
+          "duration_min": 4,
+          "sequence_group": "hnnman-gk",
+          "depends_on": [],
+          "meta": {
+            "book_path": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/12 At the Fair.pdf",
+            "task_category": "picturebook",
+            "slot_time": "20:00",
+            "cycle": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-01-09",
+      "tasks": [
+        {
+          "id": "v100-0109-r01",
+          "kind": "video",
+          "title": "【复习】Yakka Dee S1 E01 · Banana（D+30 间隔复习）",
+          "resource_ref": "/vol00/media/video/yakka-s1e01.mp4",
+          "duration_min": 3,
+          "sequence_group": "yakka-video",
+          "depends_on": [],
+          "meta": {
+            "task_category": "review",
+            "slot_time": "07:30",
+            "cycle": "spaced",
+            "review_due": "2027-01-09",
+            "review_interval_days": 30,
+            "source_task_id": "v100-0104-v01"
+          }
+        },
+        {
+          "id": "v100-0109-a01",
+          "kind": "audio",
+          "title": "【听力】Yakka Dee 音频 E06 · F",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/cartoon/01 Yakka Dee S1-6-Spec-ABC/Yakka.Dee.Audio/Learn ABC/Yakka.Dee.Spec.E06.F.mp3",
+          "duration_min": 3,
+          "sequence_group": "yakka-audio",
+          "depends_on": [],
+          "meta": {
+            "task_category": "listening",
+            "slot_time": "19:00",
+            "cycle": "daily"
+          }
+        },
+        {
+          "id": "v100-0109-d01",
+          "kind": "document",
+          "title": "【绘本】海尼曼 GK · At the Zoo",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/13 At the Zoo.pdf",
+          "duration_min": 4,
+          "sequence_group": "hnnman-gk",
+          "depends_on": [],
+          "meta": {
+            "book_path": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/13 At the Zoo.pdf",
+            "task_category": "picturebook",
+            "slot_time": "20:00",
+            "cycle": "daily"
+          }
+        }
+      ]
+    }
+  ]
+}
