@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="temporisT" x1="0" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#ff9a5a"/>
+      <stop offset="0.35" stop-color="#f35c8c"/>
+      <stop offset="0.58" stop-color="#e5008c"/>
+      <stop offset="1" stop-color="#3b4fcf"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#temporisT)" d="M24 14h80a10 10 0 0 1 0 20H75v70a10 10 0 0 1-20 0V34H24a10 10 0 0 1 0-20z"/>
+</svg>
