@@ -1,0 +1,193 @@
+/* ============================================================
+   SKIN · ocean
+   「深蓝夜鲸」皮肤包：深夜海底 + 青绿主色，柔紫 / 暖金点缀。
+   与手机端、TV 端 Skins.OCEAN 同款配色；只定义变量，不写布局。
+   ============================================================ */
+
+html[data-skin="ocean"]{
+  /* ---------- 画布 ---------- */
+  --bg-0:#0A1024;  --bg-1:#121A38;  --bg-2:#1A2145;  --bg-3:#242C5A;
+  --panel:#1A2145; --panel-2:#242C5A; --panel-3:#2E3868;
+
+  /* ---------- 文字 ---------- */
+  --txt:#EDF4FF; --txt-2:#B8C9E8; --txt-3:#8AA0C8; --txt-4:#6E86B0;
+  --txt-on-accent:#08141F;
+  --title-fg:#F5FAFF;
+  --ink:#0A1024;
+  --ink-2:#3A5080;
+  --ink-dim:10,16,36;
+  --card-fg:#0A1024;
+  --cream-bg:#E8F6F4;
+  --on-accent-btn:#08141F;
+
+  /* ---------- 主色（青绿为主，柔紫 / 暖金点缀） ---------- */
+  --orange:#2FD4C4; --orange-hi:#6FE7D6; --orange-lo:#1FB5A8;
+  --coral:#F2789F;  --coral-hi:#FFA2BE;  --coral-lo:#C85279;
+  --gold:#FFC248;   --gold-hi:#FFD886;  --gold-lo:#DCA32C;
+  --sage:#4FE3D0;   --sage-lo:#26BCA9;
+  --sky:#6FB3D9;    --sky-lo:#4C8FB8;
+  --rose:#B38BFF;
+
+  /* ---------- 渐变 ---------- */
+  --g-orange:linear-gradient(180deg,#6FE7D6 0%,#2FD4C4 55%,#1FB5A8 100%);
+  --g-coral:linear-gradient(180deg,#FFA2BE 0%,#F2789F 60%,#C85279 100%);
+  --g-gold:linear-gradient(180deg,#FFD886 0%,#FFC248 55%,#DCA32C 100%);
+  --g-sage:linear-gradient(180deg,#8BF3E5 0%,#4FE3D0 60%,#26BCA9 100%);
+  --g-sky:linear-gradient(180deg,#A9D6EC 0%,#6FB3D9 60%,#4C8FB8 100%);
+  --g-cream:linear-gradient(180deg,#F4FBFA 0%,#E8F6F4 100%);
+  --g-cream-deep:linear-gradient(180deg,#F4FBFA 0%,#E8F6F4 60%,#D4ECE9 100%);
+  --g-cream-book:linear-gradient(180deg,#F4FBFA 0%,#E8F6F4 70%,#D4ECE9 100%);
+  --g-panel:linear-gradient(180deg,#242C5A 0%,#121A38 100%);
+  --g-panel-hi:linear-gradient(180deg,#2E3868 0%,#1A2145 100%);
+  --g-tabbar:linear-gradient(180deg, rgba(10,16,36,.96), rgba(6,10,24,.98));
+  --g-page:
+    radial-gradient(120% 60% at 78% 0%, rgba(47,212,196,.16) 0%, transparent 62%),
+    radial-gradient(90% 40% at 12% 8%, rgba(179,139,255,.14) 0%, transparent 60%),
+    linear-gradient(180deg,#1A2145 0%,#121A38 46%,#0A1024 100%);
+
+  /* 三色课程卡：青绿 / 暖金 / 柔紫 */
+  --g-lesson-a:linear-gradient(180deg,#39DDC9 0%,#2FD4C4 60%,#1FB5A8 100%);
+  --g-lesson-b:linear-gradient(180deg,#FFD886 0%,#FFC248 60%,#DCA32C 100%);
+  --g-lesson-c:linear-gradient(180deg,#C4A4FF 0%,#B38BFF 60%,#8B62DA 100%);
+
+  /* 主按钮：青绿 → 深青渐变 */
+  --g-cta:linear-gradient(180deg,#6FE7D6 0%,#2FD4C4 48%,#1FB5A8 100%);
+  --g-cta-big:linear-gradient(180deg,#8BF3E5 0%,#2FD4C4 60%,#1FB5A8 100%);
+  --cta-drop:#11786E;
+
+  /* 奖励面板（奖杯 / 星数） */
+  --g-reward:linear-gradient(180deg,#A6F3E7 0%,#4FE3D0 55%,#26BCA9 100%);
+  --reward-border:rgba(111,231,214,.32);
+  --reward-fg:#08141F;
+
+  /* 覆盖层：深蓝压深夜海 */
+  --g-veil:
+    radial-gradient(80% 46% at 50% 6%, rgba(47,212,196,.14) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(10,16,36,.52) 0%, rgba(10,16,36,.22) 26%,
+                    rgba(10,16,36,.20) 46%, rgba(8,13,28,.66) 60%,
+                    rgba(7,11,24,.92) 72%, rgba(6,9,20,.99) 84%,
+                    #060914 100%);
+  --g-veil-plain:
+    radial-gradient(90% 50% at 20% 0%, rgba(47,212,196,.16) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(10,16,36,.72) 0%, rgba(8,13,28,.82) 40%,
+                    rgba(7,11,24,.94) 70%, #060914 100%);
+  --bg-filter:brightness(.78) saturate(1.05);
+  --bg-filter-plain:brightness(.50) saturate(.92);
+
+  /* ---------- 线 / 高光 / 阴影 ---------- */
+  --line:rgba(111,231,214,.16);
+  --line-strong:rgba(111,231,214,.30);
+  --line-dark:rgba(6,9,20,.35);
+  --hi:inset 0 2px 0 rgba(255,255,255,.22);
+  --hi-soft:inset 0 1px 0 rgba(255,255,255,.12);
+  --hi-bottom:inset 0 -3px 0 rgba(6,9,20,.14);
+  --sh-1:0 3px 0 rgba(6,9,20,.35), 0 8px 18px rgba(6,9,20,.30);
+  --sh-2:0 6px 0 rgba(6,9,20,.42), 0 16px 30px rgba(6,9,20,.36);
+  --sh-3:0 10px 0 rgba(6,9,20,.40), 0 26px 46px rgba(6,9,20,.44);
+  --sh-inset:inset 0 4px 12px rgba(6,9,20,.45);
+
+  /* ---------- 结构层用的 RGB 三元组 ---------- */
+  --rgb-shade:6,9,20;
+  --rgb-deep:10,16,36;
+  --rgb-black:4,7,16;
+  --rgb-cream:237,244,255;
+  --rgb-white:255,255,255;
+  --rgb-orange:47,212,196;
+  --rgb-gold:255,194,72;
+  --rgb-brown:36,44,90;
+  --rgb-wood:46,56,104;
+  --rgb-wood2:74,90,150;
+  --rgb-cta:31,181,168;
+  --rgb-coral-deep:200,82,121;
+  --rgb-orange-deep:17,120,110;
+  --rgb-gold-deep:180,130,30;
+  --rgb-sage-hi:139,243,229;
+  --rgb-sky:111,179,217;
+
+  /* ---------- 结构数值（与其他皮肤同：大圆角厚按钮） ---------- */
+  --r-xs:10px; --r-sm:14px; --r-md:20px; --r-lg:28px; --r-xl:36px; --r-pill:999px;
+  --card-r-lg:28px;  --cream-r:32px;
+  --btn-h:64px; --btn-r:999px;
+  --tab-h:78px;
+  --gutter:20px;
+  --thick:1px;
+  --drop-1:3px; --drop-2:6px; --drop-3:7px;
+
+  /* ---------- 字体（同族圆润） ---------- */
+  --f-display:"Baloo 2","Nunito","Segoe UI Variable Display","Segoe UI",
+              system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --f-ui:"Nunito","Segoe UI",system-ui,-apple-system,
+         "PingFang SC","Microsoft YaHei",sans-serif;
+  --f-num:"Baloo 2","Nunito","SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+  --fs-display:42px; --fs-h1:34px; --fs-h2:24px; --fs-h3:19px;
+  --fs-body:16px; --fs-sm:14px; --fs-xs:12px; --fs-micro:10.5px;
+
+  --img-bg:url("");
+}
+
+html[data-skin="ocean"]{ --bg-filter-dim:brightness(.70) saturate(1.05); }
+
+/* ============================================================
+   真机 App（app.css）兼容别名
+   ============================================================ */
+html[data-skin="ocean"]{
+  --a-violet:#2FD4C4; --a-violet-hi:#6FE7D6;
+  --a-violet-soft:#242C5A; --a-violet-ink:#6FE7D6;
+  --a-amber:#FFC248;  --a-amber-soft:#3A2E12;
+  --a-blue:#6FB3D9;   --a-blue-soft:#143044;
+  --a-green:#4FE3D0;  --a-green-soft:#0F3834;
+  --a-rose:#B38BFF;   --a-rose-soft:#2A2050;
+  --a-line2:rgba(111,231,214,.09);
+  --a-switch-knob:#EDF4FF;
+  --a-sh:0 10px 30px rgba(6,9,20,.45);
+  --a-shl:0 2px 8px rgba(6,9,20,.30);
+}
+html[data-skin="ocean"]{
+  --a-veil:linear-gradient(180deg, rgba(10,16,36,.90) 0%, rgba(12,20,44,.78) 16%, rgba(10,16,36,.74) 33%, rgba(8,13,28,.80) 56%, rgba(6,9,20,.93) 86%, rgba(4,7,16,.98) 100%);
+  --pill-video:#2FD4C4;
+  --pill-review:#FFC248;
+  --pill-audio:#6FB3D9;
+  --pill-doc:#B38BFF;
+}
+
+/* 今日页胶囊卡：浅色青绿底上用深蓝字 */
+html[data-skin="ocean"] #items .task.pill h3{ color:#0A1024; }
+html[data-skin="ocean"] #items .task.pill p{ color:rgba(10,16,36,.70); }
+html[data-skin="ocean"] #items .task.pill .tag{ background:rgba(10,16,36,.13); color:#0A1024; }
+html[data-skin="ocean"] #items .task.pill .tag.d{ background:rgba(10,16,36,.10); }
+html[data-skin="ocean"] #items .task.pill .dur{ color:rgba(10,16,36,.60); }
+html[data-skin="ocean"] #items .task.pill .mini{ background:rgba(10,16,36,.16); }
+html[data-skin="ocean"] #items .task.pill .mini i{ background:rgba(10,16,36,.72); }
+html[data-skin="ocean"] #items .task.pill .btn{ background:rgba(10,16,36,.10); color:#0A1024; }
+html[data-skin="ocean"] #items .task.pill .btn.p{ background:#0A1024; color:#E8F6F4; }
+html[data-skin="ocean"] #items .task.pill .btn.w{ background:rgba(76,143,184,.16); color:#2B6A8F; }
+html[data-skin="ocean"] #items .task.pill .btn.d{ background:rgba(200,82,121,.13); color:#A83A67; }
+html[data-skin="ocean"] #items .task.pill .btn.g{ background:rgba(10,16,36,.07); color:rgba(10,16,36,.78); }
+html[data-skin="ocean"] #items .task.pill .pill-go{ background:rgba(255,255,255,.62); color:#0A1024; }
+html[data-skin="ocean"] #items .task.pill-done .btn.p{ background:var(--g-cta); color:#08141F; }
+
+/* ============================================================
+   管理后台（admin）专用 token · 深蓝夜鲸
+   结构层只引用 --ad-*，换肤只改本段。
+   ============================================================ */
+html[data-skin="ocean"]{
+  /* 背景：TV 端同款壁纸 + 深蓝遮罩 */
+  --ad-bg:radial-gradient(120% 60% at 80% 0%,rgba(0,0,0,.05) 0%,transparent 60%),linear-gradient(180deg,#121A38 0%,#0A1024 100%);
+  --ad-wallpaper:url("/theme/skins/ocean/assets/bg-tv.jpg");
+  --ad-topbar-bg:rgba(18,26,56,.88);
+  --ad-veil:linear-gradient(180deg,rgba(10,16,36,.26) 0%,rgba(6,9,20,.38) 100%);
+  --ad-side:rgba(10,16,36,.86);
+  --ad-side-2:rgba(18,26,58,.88);
+  --ad-side-ink:#B8C9E8;
+  --ad-side-ink-2:#7C93BE;
+  --ad-card:rgba(26,33,69,.80);
+  --ad-card-2:rgba(36,44,90,.86);
+  --ad-card-3:rgba(46,56,104,.88);
+  --ad-ink:#EDF4FF;
+  --ad-ink-2:#B8C9E8;
+  --ad-ink-3:#8AA0C8;
+  --ad-line:rgba(111,231,214,.14);
+  --ad-line-soft:rgba(111,231,214,.08);
+  --ad-on-cta:#08141F;
+  --ad-shadow:0 10px 24px rgba(4,8,20,.34);
+}
