@@ -1,0 +1,182 @@
+/* ============================================================
+   SKIN · storybook
+   「暖橙黏土插画」皮肤包。只定义变量，不写任何布局。
+   换皮肤 = 换这个文件 + skin.js 里的素材映射。
+   ============================================================ */
+
+html[data-skin="storybook"]{
+  /* ---------- 画布 ---------- */
+  --bg-0:#3B2114;  --bg-1:#4A2A18;  --bg-2:#5A3620;  --bg-3:#6B4026;
+  --panel:#4E2C18; --panel-2:#5C3620; --panel-3:#6B4026;
+
+  /* ---------- 文字 ---------- */
+  --txt:#FFF6E6; --txt-2:#F3D9B8; --txt-3:#C9A17A; --txt-4:#9C7A57;
+  --txt-on-accent:#3A2010;
+  --title-fg:#FFFBF2;          /* 页面大标题，比正文更亮一档 */
+  --ink:#4A2513;               /* 奶油卡里的主字 */
+  --ink-2:#A5825C;             /* 奶油卡里的次级字 */
+  --ink-dim:74,37,19;          /* 深字半透明用的 RGB */
+  --card-fg:#4A2513;
+  --cream-bg:#F5DFBE;
+  --on-accent-btn:#4A2513;
+
+  /* ---------- 主色 ---------- */
+  --orange:#F2921F; --orange-hi:#FFB35C; --orange-lo:#DB7710;
+  --coral:#F2685A;  --coral-hi:#FF8C74;  --coral-lo:#D9453C;
+  --gold:#F7C948;   --gold-hi:#FFE08A;   --gold-lo:#DDA416;
+  --sage:#7FA86A;   --sage-lo:#5E8452;
+  --sky:#6FBFDF;    --sky-lo:#439FC4;
+  --rose:#EF6E7E;
+
+  /* ---------- 渐变 ---------- */
+  --g-orange:linear-gradient(180deg,#FFB35C 0%,#F2921F 55%,#E07A12 100%);
+  --g-coral:linear-gradient(180deg,#FF9A82 0%,#F2685A 60%,#DE4F44 100%);
+  --g-gold:linear-gradient(180deg,#FFE08A 0%,#F7C948 55%,#E5A81C 100%);
+  --g-sage:linear-gradient(180deg,#A8C98F 0%,#7FA86A 60%,#5E8452 100%);
+  --g-sky:linear-gradient(180deg,#A6DCF0 0%,#6FBFDF 60%,#4C9FC0 100%);
+  --g-cream:linear-gradient(180deg,#FFFDF7 0%,#FFF1DC 100%);
+  --g-cream-deep:linear-gradient(180deg,#FFFBF1 0%,#FFF1DA 60%,#F8E3C4 100%);
+  --g-cream-book:linear-gradient(180deg,#FFFBF1 0%,#FFF3DE 70%,#F7E3C4 100%);
+  --g-panel:linear-gradient(180deg,#5C3620 0%,#482917 100%);
+  --g-panel-hi:linear-gradient(180deg,#6B4026 0%,#54301B 100%);
+  --g-tabbar:linear-gradient(180deg, rgba(74,42,24,.96), rgba(56,31,17,.98));
+  --g-page:
+    radial-gradient(120% 60% at 78% 0%, rgba(255,178,92,.30) 0%, transparent 62%),
+    radial-gradient(90% 40% at 10% 8%, rgba(242,104,90,.16) 0%, transparent 60%),
+    linear-gradient(180deg,#4A2A18 0%,#3B2114 46%,#2E1A0E 100%);
+
+  /* 三色课程卡 */
+  --g-lesson-a:linear-gradient(180deg,#FFC9A8 0%,#F9A983 60%,#EE9068 100%);
+  --g-lesson-b:linear-gradient(180deg,#F3E2A6 0%,#E8D084 60%,#D8BA62 100%);
+  --g-lesson-c:linear-gradient(180deg,#FFB0A6 0%,#F58A80 60%,#E8746A 100%);
+
+  /* 主按钮 */
+  --g-cta:linear-gradient(180deg,#FFC173 0%,#F79A2A 48%,#E27D12 100%);
+  --g-cta-big:linear-gradient(180deg,#FFD08A 0%,#F79A2A 60%,#E27D12 100%);
+  --cta-drop:#B35C0A;
+
+  /* 橙色奖励面板（奖杯 / 星数） */
+  --g-reward:linear-gradient(180deg,#FFB98C 0%,#F79A6A 55%,#EE7E56 100%);
+  --reward-border:rgba(255,231,200,.40);
+  --reward-fg:#FFFDF7;
+
+  /* 覆盖层 */
+  --g-veil:
+    radial-gradient(80% 46% at 50% 6%, rgba(255,179,92,.18) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(46,26,14,.52) 0%, rgba(46,26,14,.22) 26%,
+                    rgba(46,26,14,.20) 46%, rgba(43,24,13,.66) 60%,
+                    rgba(40,22,12,.92) 72%, rgba(36,19,10,.99) 84%,
+                    #241309 100%);
+  --g-veil-plain:
+    radial-gradient(90% 50% at 20% 0%, rgba(242,146,31,.22) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(46,26,14,.72) 0%, rgba(43,24,13,.82) 40%,
+                    rgba(38,20,11,.94) 70%, #241309 100%);
+  --bg-filter:brightness(.72) saturate(1.04);
+  --bg-filter-plain:brightness(.45) saturate(.9);
+
+  /* ---------- 线 / 高光 / 阴影 ---------- */
+  --line:rgba(255,231,200,.16);
+  --line-strong:rgba(255,231,200,.30);
+  --line-dark:rgba(38,20,10,.35);
+  --hi:inset 0 2px 0 rgba(255,255,255,.28);
+  --hi-soft:inset 0 1px 0 rgba(255,255,255,.16);
+  --hi-bottom:inset 0 -3px 0 rgba(38,20,10,.14);
+  --sh-1:0 3px 0 rgba(38,20,10,.35), 0 8px 18px rgba(38,20,10,.28);
+  --sh-2:0 6px 0 rgba(38,20,10,.42), 0 16px 30px rgba(38,20,10,.34);
+  --sh-3:0 10px 0 rgba(38,20,10,.40), 0 26px 46px rgba(38,20,10,.42);
+  --sh-inset:inset 0 4px 12px rgba(38,20,10,.45);
+
+  /* ---------- 结构层用的 RGB 三元组 ---------- */
+  --rgb-shade:38,20,10;
+  --rgb-deep:46,26,14;
+  --rgb-black:20,10,4;
+  --rgb-cream:255,246,230;
+  --rgb-white:255,255,255;
+  --rgb-orange:242,146,31;
+  --rgb-gold:247,201,72;
+  --rgb-brown:120,66,22;
+  --rgb-wood:150,96,44;
+  --rgb-wood2:180,140,90;
+  --rgb-cta:226,125,18;
+  --rgb-coral-deep:150,50,40;
+  --rgb-orange-deep:150,80,10;
+  --rgb-gold-deep:150,110,20;
+  --rgb-sage-hi:155,195,130;
+  --rgb-sky:111,191,223;
+
+  /* ---------- 结构数值（皮肤可覆盖） ---------- */
+  --r-xs:10px; --r-sm:14px; --r-md:20px; --r-lg:28px; --r-xl:36px; --r-pill:999px;
+  --card-r-lg:28px;  --cream-r:32px;
+  --btn-h:64px; --btn-r:999px;
+  --tab-h:78px;
+  --gutter:20px;
+  --thick:1px;               /* 卡片描边粗细 */
+  --drop-1:3px; --drop-2:6px; --drop-3:7px;  /* 按钮「厚度」 */
+
+  /* ---------- 字体 ---------- */
+  --f-display:"Baloo 2","Nunito","Segoe UI Variable Display","Segoe UI",
+              system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --f-ui:"Nunito","Segoe UI",system-ui,-apple-system,
+         "PingFang SC","Microsoft YaHei",sans-serif;
+  --f-num:"Baloo 2","Nunito","SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+  --fs-display:42px; --fs-h1:34px; --fs-h2:24px; --fs-h3:19px;
+  --fs-body:16px; --fs-sm:14px; --fs-xs:12px; --fs-micro:10.5px;
+
+  /* ---------- 素材（皮肤自有图片） ---------- */
+  --img-bg:url("assets/bg-hills.jpg");
+}
+
+html[data-skin="storybook"]{ --bg-filter-dim:brightness(.62) saturate(1.02); }
+
+/* ============================================================
+   真机 App（app.css）兼容别名
+   app.css 的旧 token 名与皮肤变量名有冲突（--ink / --line），
+   所以这里用 --a-* 命名空间导出，由 app-skin.css 转接。
+   ============================================================ */
+html[data-skin="storybook"]{
+  --a-violet:#F2921F; --a-violet-hi:#FFB35C;
+  --a-violet-soft:#40261A; --a-violet-ink:#FFB35C;
+  --a-amber:#F7C948;  --a-amber-soft:#3B2E16;
+  --a-blue:#6FBFDF;   --a-blue-soft:#17303A;
+  --a-green:#7FA86A;  --a-green-soft:#1E2A18;
+  --a-rose:#F2685A;   --a-rose-soft:#3A1C18;
+  --a-line2:rgba(255,231,200,.09);
+  --a-switch-knob:#FFF6E6;
+  --a-sh:0 10px 30px rgba(38,20,10,.45);
+  --a-shl:0 2px 8px rgba(38,20,10,.30);
+}
+html[data-skin="storybook"]{
+  --a-veil:linear-gradient(180deg, rgba(40,22,12,.90) 0%, rgba(43,24,13,.78) 16%, rgba(40,22,12,.74) 33%, rgba(38,20,11,.80) 56%, rgba(36,19,10,.93) 86%, rgba(34,18,9,.98) 100%);
+  /* 今日页胶囊卡底色（新皮肤按这套命名补上） */
+  --pill-video:#F79A2A;
+  --pill-review:#F7C948;
+  --pill-audio:#6FBFDF;
+  --pill-doc:#FF9E86;
+}
+
+/* ============================================================
+   管理后台（admin）专用 token
+   后台结构层只引用 --ad-*，换肤只改本段；新增皮肤照此补全。
+   ============================================================ */
+html[data-skin="storybook"]{
+  /* 背景：TV 端同款壁纸 + 暖棕黏土遮罩；卡片/控件改暖棕玻璃质感，
+     透明度数值（.80/.86/.88、顶栏 .88、遮罩 .26→.38）与 forest / night 完全对齐 */
+  --ad-bg:radial-gradient(120% 60% at 80% 0%,rgba(0,0,0,.05) 0%,transparent 60%),linear-gradient(180deg,#5A3620 0%,#3B2114 100%);
+  --ad-wallpaper:url("/theme/skins/storybook/assets/bg-tv.png");
+  --ad-topbar-bg:rgba(74,42,24,.88);
+  --ad-veil:linear-gradient(180deg,rgba(59,33,20,.26) 0%,rgba(46,26,14,.38) 100%);
+  --ad-side:rgba(59,33,20,.86);
+  --ad-side-2:rgba(74,42,24,.88);
+  --ad-side-ink:#F3D9B8;
+  --ad-side-ink-2:#C9A17A;
+  --ad-card:rgba(90,54,32,.80);
+  --ad-card-2:rgba(107,64,38,.86);
+  --ad-card-3:rgba(123,74,44,.88);
+  --ad-ink:#FFF6E6;
+  --ad-ink-2:#F3D9B8;
+  --ad-ink-3:#C9A17A;
+  --ad-line:rgba(255,231,200,.14);
+  --ad-line-soft:rgba(255,231,200,.08);
+  --ad-on-cta:#3A2010;
+  --ad-shadow:0 10px 24px rgba(38,20,10,.34);
+}
