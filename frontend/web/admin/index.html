@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="cocoa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temporis 管理台</title>
+<link rel="icon" href="/admin/assets/favicon.png?v=27" type="image/png">
+<script>window.TEMPORIS_ROOT="/theme/skins/";</script>
+<link id="skin-css" rel="stylesheet" href="/theme/skins/cocoa/skin.css?v=27">
+<script src="/theme/skin-core.js?v=27"></script>
+<script src="/theme/skins/cocoa/skin.js?v=27"></script>
+<script src="/theme/skins/storybook/skin.js?v=27"></script>
+<script src="/theme/skins/paper/skin.js?v=27"></script>
+<script src="/theme/skins/forest/skin.js?v=27"></script>
+<script src="/theme/skins/night/skin.js?v=27"></script>
+<script src="/theme/skins/ocean/skin.js?v=27"></script>
+<link rel="stylesheet" href="/admin/admin.css?v=27">
+</head>
+<body>
+<!-- TV 端同款壁纸层：配色由当前皮肤 --ad-wallpaper 决定，遮罩保证文字可读 -->
+<div class="wallpaper" aria-hidden="true"></div>
+<div class="app">
+
+  <!-- ===================== 侧栏 ===================== -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-lockup">
+        <img class="brand-mark" src="/admin/assets/logo-app.png?v=27" alt="Temporis">
+        <b class="brand-word">emporis</b>
+        <span class="brand-tag">LEARN IN RHYTHM</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="item on" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        仪表盘
+      </div>
+      <div class="item" data-view="plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>
+        课表管理
+      </div>
+      <div class="item" data-view="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9 5v14"/></svg>
+        资料库
+      </div>
+      <div class="item" data-view="records">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+        学习记录
+      </div>
+      <div class="item" data-view="profiles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        儿童档案
+      </div>
+      <div class="item" data-view="speakers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+        音箱与播报
+      </div>
+      <div class="item" data-view="system">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+        系统与服务
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="pf"><i id="sideAvatar">可</i><div><b id="sideName">—</b><span id="sidePid">当前档案</span></div></div>
+      <div class="svc" id="sideSvc"></div>
+    </div>
+  </aside>
+
+  <!-- ===================== 主区 ===================== -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">仪表盘</h1>
+        <div class="sub" id="pageSub">今日学习概览与服务状态</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="seg" id="profileSeg"></div>
+      <div class="date-pill" id="datePill">—</div>
+    </div>
+
+    <!-- ============ 1. 仪表盘 ============ -->
+    <section class="view on" id="v-overview">
+      <div class="grid g-4" id="ovStats">
+        <div class="stat"><div class="lb">加载中…</div><div class="num">—</div></div>
+      </div>
+
+      <div class="cols-2 mt">
+        <div class="card">
+          <h3>今日任务 <span id="ovTaskMeta">—</span></h3>
+          <div class="budget" id="ovBudget"></div>
+          <div id="ovTasks"></div>
+        </div>
+        <div class="card">
+          <h3>服务状态 <span id="ovSvcMeta"></span></h3>
+          <div id="ovServices"></div>
+          <div class="btn-row mt">
+            <button class="btn g" id="ovRefresh">刷新状态</button>
+            <button class="btn p" data-goto="system">进入系统页</button>
+          </div>
+          <p class="note mt">复习使用独立复习池（默认 15 分钟/天），超出部分不自动改期；需要重排时在「系统与服务」页显式执行。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2. 课表管理 ============ -->
+    <section class="view" id="v-plan">
+      <div class="cols-2">
+        <div class="card">
+          <h3>导入课表 <span>POST /api/plan/import</span></h3>
+          <div class="plan-meta" id="planMeta">尚未导入课表</div>
+          <label class="chk-line" for="pfRelative">
+            <input type="checkbox" id="pfRelative" checked>
+            <span>从导入当天排程（自动跳过周末与法定假日，按国家调休规定）</span>
+          </label>
+          <div class="form-grid">
+            <div class="field"><label>计划 ID</label><input id="pfPlanId" placeholder="plan-2026-12"></div>
+            <div class="field"><label>日预算（分钟）</label><input id="pfBudget" type="number" min="1" value="30"></div>
+            <div class="field" id="pfStartWrap"><label>开始日期</label><input id="pfStart" type="date"></div>
+            <div class="field" id="pfEndWrap"><label>结束日期</label><input id="pfEnd" type="date"></div>
+            <div class="field"><label>最大预算（可选）</label><input id="pfMax" type="number" min="1" placeholder="不填则等于日预算"></div>
+            <div class="field"><label>缓冲天数</label><input id="pfBuffer" type="number" min="0" value="0"></div>
+          </div>
+          <div class="field"><label>课表 JSON（粘贴或选择文件）</label>
+            <textarea id="pfJson" spellcheck="false" placeholder='{"plan_id":"…","daily_budget_min":30,"days":[{"tasks":[{"id":"t1","kind":"video","title":"…","duration_min":5}]}]}'></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn g" id="planImport">导入课表</button>
+            <button class="btn p" id="planPick">选择 JSON 文件</button>
+            <button class="btn p" id="planRecalc">重排逾期与超量任务</button>
+            <input type="file" id="planFile" accept=".json,application/json" hidden>
+          </div>
+          <p class="note mt" id="pfRuleNote">默认模式：按 JSON 中 days 的先后顺序，从导入当天起依次排到工作日；周末与国家法定假日自动跳过，调休补班的周末照常排课。JSON 里原先写的日期会被忽略，无需修改旧文件。关闭开关则回到固定日期导入。</p>
+          <p class="note">校验规则：单日总时长不超日预算；新学任务不超 70% 预算；任务 ID 不可重复。固定日期模式下还需满足结束日期不早于开始、休息日不排任务。</p>
+        </div>
+        <div class="card">
+          <h3>月历概览 <span id="calTitle"></span></h3>
+          <div class="cal-nav">
+            <button class="btn sm p" id="calPrev">‹ 上个月</button>
+            <button class="btn sm p" id="calThis">回到本月</button>
+            <button class="btn sm p" id="calNext">下个月 ›</button>
+          </div>
+          <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="cal" id="calGrid"></div>
+          <div class="chips mt">
+            <span class="chip"><i class="dotc new"></i>新学</span>
+            <span class="chip"><i class="dotc review"></i>复习</span>
+            <span class="chip"><i class="dotc done"></i>已完成</span>
+            <span class="chip"><i class="dotc rest"></i>休息日</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h3>今日词包 <span id="wordDayMeta">逐词「已会」</span></h3>
+        <div id="wordPack"></div>
+        <p class="note mt">逐词标记只作用于该词（派 7 天 / 1 月 / 4 月复习），不影响同日其他单词、视频、音频与任务排期。</p>
+      </div>
+
+      <div class="card mt">
+        <h3>任务排期 <span id="planDayMeta">—</span></h3>
+        <div id="planDay"></div>
+        <p class="note mt">漏学任务按「容量顺延 → 机动日 → 自动延期」三级处理；复习任务在儿童端反馈，后台只读。</p>
+      </div>
+
+      <div class="card mt" id="planMaintCard">
+        <h3>课表维护 <span>格式化 / 锁定（仅当前档案生效）</span></h3>
+        <div class="row-line">
+          <div class="info">
+            <b id="planLockTitle">课表与复习计划：读取中…</b>
+            <span id="planLockDesc">锁定后所有变更课表与复习的操作都会被拒绝。</span>
+          </div>
+          <button class="btn g" id="planLockBtn" disabled>一键锁定</button>
+        </div>
+        <div class="form-grid mt">
+          <div class="field"><label>格式化确认（输入当前档案名）</label><input id="planFormatConfirm" placeholder="输入档案名以启用格式化" autocomplete="off"></div>
+        </div>
+        <div class="btn-row mt">
+          <button class="btn danger" id="planFormatBtn" disabled>格式化课表（清空课表与复习计划）</button>
+        </div>
+        <p class="note mt">格式化会删除当前档案的全部课表、任务、复习及播放进度，操作前自动备份数据库；学习历史保留。已锁定时不能格式化，需先解锁。</p>
+      </div>
+    </section>
+
+    <!-- ============ 3. 资料库 ============ -->
+    <section class="view" id="v-library">
+      <div class="card">
+        <div class="lib-bar">
+          <div class="seg" id="libSeg">
+            <button class="on" data-lib="book">绘本</button><button data-lib="audio">音频</button><button data-lib="video">视频</button>
+          </div>
+          <div class="spacer"></div>
+          <input class="input" id="libSearch" placeholder="搜索绘本名 / 系列…">
+        </div>
+        <div class="chips" id="libChips"></div>
+        <div id="libBody"></div>
+      </div>
+    </section>
+
+    <!-- ============ 4. 学习记录 ============ -->
+    <section class="view" id="v-records">
+      <div class="grid g-4" id="rcStats"></div>
+
+      <div class="cols-2 mt">
+        <div class="card">
+          <h3>每日学习时长 <span id="rcWeek"></span></h3>
+          <div class="bars" id="rcBars"></div>
+        </div>
+        <div class="card">
+          <h3>素材消耗</h3>
+          <div id="rcLibrary"></div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h3>系统调整日志 <span id="rcAdjMeta">最近调整</span></h3>
+        <div id="rcAdjustments"></div>
+      </div>
+    </section>
+
+    <!-- ============ 5. 儿童档案 ============ -->
+    <section class="view" id="v-profiles">
+      <div class="cols-2">
+        <div class="card">
+          <h3>档案列表 <span>切换后写入本地并刷新</span></h3>
+          <div id="pfList"></div>
+        </div>
+        <div class="card">
+          <h3>新建档案</h3>
+          <div class="field"><label>档案名称</label><input id="pfNewName" maxlength="20" placeholder="孩子昵称"></div>
+          <div class="field"><label>标识颜色</label>
+            <div class="chips" id="pfNewColor"></div>
+          </div>
+          <button class="btn g" id="pfCreate">新建档案</button>
+          <p class="note mt">每个档案独立维护课表、复习进度与学习记录；删除档案会一并清除其进度数据，且不可恢复。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. 音箱与播报 ============ -->
+    <section class="view" id="v-speakers">
+      <div class="cols-2">
+        <div class="card">
+          <h3>播放音箱 <span>POST /api/speakers/config</span></h3>
+          <div id="spDevices"></div>
+          <div class="btn-row mt">
+            <button class="btn g" id="spSave">保存播放组</button>
+            <button class="btn danger" id="spStop">停止全部</button>
+            <button class="btn p" id="spReload">重新探测</button>
+          </div>
+          <p class="note mt">播放组决定任务音频下发到哪几台音箱；试听固定音量 25。</p>
+        </div>
+        <div class="card">
+          <h3>晨间播报 <span>POST /api/broadcast/config</span></h3>
+          <div class="row-line"><div class="info"><b>启用晨间播报</b><span>定时自动下发今日清单</span></div><div class="switch" id="bcSwitch"><i></i></div></div>
+          <div class="form-grid">
+            <div class="field"><label>播报时间</label><input type="time" id="bcTime" value="07:30"></div>
+            <div class="field"><label>播报档案</label><select id="bcProfile"></select></div>
+            <div class="field"><label>播报音箱</label><select id="bcSpeaker"></select></div>
+            <div class="field"><label>音量</label><input type="number" id="bcVolume" min="0" max="100" value="40"></div>
+          </div>
+          <div class="field">
+            <label>播报文案模板（一行一句；占位符没有内容时整行跳过）</label>
+            <textarea id="bcTemplate" rows="6" spellcheck="false" placeholder="早上好！今天是{date}。"></textarea>
+            <div class="note">可用占位符：<code>{date}</code> 日期 · <code>{theme}</code> 主题 · <code>{words}</code> 今日词 · <code>{review_words}</code> 复习词 · <code>{tasks}</code> 今日任务 · <code>{reviews}</code> 复习任务。单词等动态内容由系统提供，这里只改播报文案。</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn g" id="bcSave">保存设置</button>
+            <button class="btn p" id="bcPreview">试播一次</button>
+          </div>
+          <div class="note mt" id="bcStatus"></div>
+          <div class="note mt"><b>今日播报文案：</b><span id="bcText">读取中…</span></div>
+        </div>
+      </div>
+
+      <div class="card mt" id="plCard">
+        <h3>播放控制 <span id="plStatus">读取音箱状态…</span></h3>
+        <div class="row-line">
+          <div class="info"><b id="plTrack">未在播放</b><span id="plMeta">从下方队列选择一首，或点「播放队列」从第一首开始</span></div>
+          <div class="pl-chips" id="plChips"></div>
+        </div>
+        <div class="btn-row mt">
+          <button class="btn icon p" id="plPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>播放队列</button>
+          <button class="btn icon g" id="plPause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>暂停</button>
+          <button class="btn icon g" id="plResume"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>继续</button>
+          <button class="btn icon" id="plPrev"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2v14H7zM19 5v14l-10-7z"/></svg>上一首</button>
+          <button class="btn icon" id="plNext"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 5h2v14h-2zM5 5v14l10-7z"/></svg>下一首</button>
+          <button class="btn icon danger" id="plStop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>停止</button>
+        </div>
+        <div class="row-line">
+          <div class="info"><b>播放音量</b><span id="plVolLabel">40</span></div>
+          <input type="range" id="plVolume" min="0" max="100" value="40" aria-label="播放音量">
+          <button class="btn sm g" id="plVolApply">应用音量</button>
+        </div>
+        <p class="note mt">小爱插件按整曲播放，不能跳到指定进度；上一首/下一首会直接切换曲目并下发。音箱状态约每 6 秒刷新。</p>
+      </div>
+
+      <div class="card mt">
+        <h3>播放队列 <span id="qMeta">今日</span></h3>
+        <div id="spQueue"></div>
+        <div class="btn-row mt">
+          <button class="btn p" id="qAdd">从音频库添加</button>
+        </div>
+        <p class="note mt">队列按顺序下发到所选音箱；课表自动生成的曲目锁定不可删，手动项可移除。</p>
+      </div>
+    </section>
+
+    <!-- ============ 7. 系统与服务 ============ -->
+    <section class="view" id="v-system">
+      <div class="grid g-3" id="syCards"></div>
+
+      <div class="card mt">
+        <h3>复习容量 <span>GET/POST /api/admin/review-pool</span></h3>
+        <p class="note">每日可安排的复习总时长（分钟），与原「日预算 ×30%」解耦。默认 15 分钟；填 0 表示当天不排复习。</p>
+        <div class="form-grid">
+          <div class="field"><label>复习池（分钟）</label><input type="number" id="rpMinutes" min="0" max="240" step="1" value="15"></div>
+        </div>
+        <div class="btn-row mt"><button class="btn g" id="rpSave">保存复习池</button></div>
+      </div>
+      <div class="card mt" id="skinCard">
+        <h3>界面皮肤</h3>
+        <p class="note">与 TV 端六套皮肤一致，切换后立即生效并记住选择。</p>
+        <div class="seg" id="skinSwitch" title="切换皮肤"></div>
+      </div>
+      <div class="card mt" id="mediaPathsCard">
+        <h3>媒体路径配置</h3>
+        <p class="note">四类媒体目录可在这里修改，保存后立即生效（无需重启容器）。路径需为容器内绝对路径；多个候选目录用英文逗号分隔。<b>改路径前请确认该目录已挂载进容器</b>，否则对应媒体会 404。注意：学习视频按集数实时搜索新目录，会自动切换；已有音频 / 绘本任务的资源路径写在课表里，改目录后需重新导入课表才生效。</p>
+        <div id="mpForm"><div class="row-line"><div class="info"><b>读取中…</b></div></div></div>
+        <div class="row-line">
+          <div class="info"><b id="mpMsg"></b></div>
+          <button class="btn p" id="mpSave">保存路径</button>
+        </div>
+      </div>
+      <div class="card mt">
+        <h3>维护操作</h3>
+        <div class="row-line">
+          <div class="info"><b>重排逾期与超量任务</b><span>把漏学任务拉回、超量任务顺延；容量内不动 · POST /api/plan/recalculate</span></div>
+          <button class="btn p" id="syRecalc">重算</button>
+        </div>
+        <div class="row-line">
+          <div class="info"><b>刷新媒体缓存</b><span>清空书库/音频扫描缓存与封面缓存；下次打开资料库会重新扫描 NAS（约 1 分钟）</span></div>
+          <button class="btn p" id="syCache">刷新缓存</button>
+        </div>
+        <div class="row-line">
+          <div class="info"><b>清空学习进度</b><span>危险操作：无接口，需在服务器执行脚本；后台不提供一键清空</span></div>
+          <button class="btn danger" disabled>未开放</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-mask" id="modalMask"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/admin/admin.js?v=27"></script>
+</body>
+</html>
