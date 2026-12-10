@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temporis TV · 多页 demo</title>
+<style>
+  :root{
+    --bg0:#1A1009; --panel:#4E2C18; --panel2:#5C3620; --panel3:#6B4026;
+    --txt:#FFF6E6; --txt2:#F3D9B8; --txt3:#C9A17A; --txt4:#9C7A57;
+    --orange:#F2921F; --orange-hi:#FFB35C; --gold:#F7C948; --sage:#7FA86A; --coral:#F2685A;
+    --line:rgba(255,231,200,.16); --focus:#FFAB5E; --ink:#1F1410;
+    --f-num:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--txt);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  .stage{width:1920px;height:1080px;transform-origin:top left;position:relative;overflow:hidden;
+    background:
+      linear-gradient(180deg,rgba(40,20,10,.30) 0%,rgba(34,18,9,.42) 45%,rgba(26,16,9,.62) 100%),
+      url("../theme/skins/storybook/assets/bg-hills-wide.jpg") center/cover no-repeat,
+      linear-gradient(180deg,#3B2114 0%,#2A170C 55%,#1A1009 100%)}
+
+  /* ============ 左侧竖栏 ============ */
+  .rail{position:absolute;left:0;top:0;bottom:0;width:261px;display:flex;flex-direction:column;
+    padding:40px 24px 32px;border-right:1px solid var(--line);background:rgba(38,21,12,.72);backdrop-filter:blur(18px);z-index:10}
+  .brand{display:flex;align-items:center;gap:16px;padding:0 12px 32px}
+  .brand .logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(150deg,#FFC173,#E8871A);color:var(--ink);font:800 32px var(--f-num)}
+  .brand b{font-size:28px;font-weight:800;white-space:nowrap}
+  .brand span{display:block;font-size:18px;color:var(--txt3);letter-spacing:.06em;margin-top:2px}
+  .nav{display:flex;flex-direction:column;gap:10px}
+  .nav .item{display:flex;align-items:center;gap:14px;padding:18px 16px;border-radius:20px;
+    font-size:26px;font-weight:700;color:var(--txt3);white-space:nowrap;cursor:pointer}
+  .nav .item svg{width:32px;height:32px;stroke-width:1.9;flex:0 0 auto}
+  .nav .item.on{background:var(--panel2);color:var(--txt)}
+  .rail-foot{margin-top:auto;padding:22px 12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+  .rail-foot b{font-size:24px;color:var(--txt3);font-weight:600}
+  .rail-foot span{font-size:24px;color:var(--txt2)}
+
+  /* ============ 主内容 ============ */
+  .main{position:absolute;left:261px;top:0;right:0;bottom:0;padding:54px 96px 104px}
+  .view{display:none;position:relative;z-index:1;height:100%}
+  .view.on{display:block}
+
+  .head{display:flex;align-items:flex-start;gap:18px;position:relative}
+  .head .hi{font-size:24px;color:var(--txt3);margin-bottom:6px}
+  .head h1{font-size:56px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+  .head .uline{display:block;width:66%;height:10px;margin-top:6px}
+  .head .sub{font-size:24px;color:var(--txt2);margin-top:10px}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:18px;position:relative;z-index:2}
+  .clock{font:700 32px var(--f-num);font-variant-numeric:tabular-nums}
+  .who{display:flex;align-items:center;gap:12px;padding:10px 22px;border-radius:999px;
+    background:var(--panel2);border:1px solid var(--line);font-size:24px;font-weight:700}
+  .who i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;
+    background:linear-gradient(150deg,#FFC173,#E8871A);color:var(--ink);font-weight:800}
+
+  /* 狐狸 / 太阳装饰 */
+  .hero{position:absolute;right:110px;top:132px;z-index:0;pointer-events:none}
+  .hero .fox{width:300px;filter:drop-shadow(16px 20px 24px rgba(0,0,0,.5))}
+  .hero .sun{position:absolute;right:64px;top:-16px;width:84px;filter:drop-shadow(0 0 16px rgba(247,201,72,.6))}
+
+  /* 通用卡片 */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:24px;
+    box-shadow:0 12px 26px rgba(18,8,3,.34),inset 0 1px 0 rgba(255,255,255,.12)}
+  .sec{display:flex;align-items:baseline;gap:16px;margin:36px 2px 18px}
+  .sec h2{font-size:40px;color:var(--txt)}
+  .sec span{font-size:24px;color:var(--txt3)}
+
+  /* 连续天数卡 */
+  .streak-card{position:relative;z-index:1;margin-top:36px;margin-right:340px;padding:28px 32px;
+    display:flex;align-items:center;gap:24px}
+  .flame{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:30px;flex:0 0 auto;background:var(--panel2)}
+  .streak-mid{flex:1;min-width:0}
+  .streak-mid .t{font-size:32px;font-weight:800}
+  .streak-mid .legend{display:flex;gap:28px;margin-top:10px;font-size:24px;color:var(--txt2)}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .legend i.k{width:14px;height:8px;border-radius:3px;display:inline-block}
+  .ring{flex:0 0 auto;width:128px;height:128px;position:relative}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .rg{fill:none;stroke:rgba(255,255,255,.14);stroke-width:6}
+  .ring .rf{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(247,201,72,.45))}
+  .ring .tx{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+  .ring .tx b{font-size:32px;font-weight:900}
+  .ring .tx small{display:block;font-size:20px;color:var(--txt3);margin-top:2px}
+
+  /* 任务胶囊：TV 两列 */
+  .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .pill{display:flex;align-items:center;gap:18px;border-radius:22px;padding:22px 26px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 22px rgba(18,8,3,.34),inset 0 1px 0 rgba(255,255,255,.12)}
+  .pill .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:0 0 auto;background:var(--panel2)}
+  .pill .ic img{width:32px;height:32px;object-fit:contain}
+  .pill .tx{flex:1;min-width:0}
+  .pill .tx b{font-size:28px;font-weight:700;display:block}
+  .pill .tx em{font-style:normal;font-size:22px;color:var(--txt3);margin-top:6px;display:block}
+  .pill .chev{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:var(--panel2);color:var(--txt2);font-size:26px}
+  .pill.done .chev{background:rgba(127,168,106,.9);color:#fff}
+  .pill.p-peach{border-left:4px solid var(--orange)}
+  .pill.p-gold{border-left:4px solid var(--gold)}
+  .pill.p-mint{border-left:4px solid var(--sage)}
+  .pill.p-pink{border-left:4px solid var(--coral)}
+
+  /* ===== 绘本书架 ===== */
+  .bk-tools{display:flex;gap:20px;margin-top:20px;align-items:center}
+  .bk-search{flex:1;max-width:640px;height:64px;border-radius:20px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--txt);padding:0 24px;font-size:24px;font-family:inherit}
+  .bk-search::placeholder{color:var(--txt4)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;
+    padding:0 28px;height:64px;font-size:24px;font-weight:800;font-family:inherit;cursor:pointer;border:1px solid var(--line)}
+  .btn.g{background:linear-gradient(150deg,#FFC173,#E8871A);color:var(--ink)}
+  .btn.p{background:var(--panel2);color:var(--txt2)}
+  .chips{display:flex;gap:14px;margin-top:20px;flex-wrap:wrap}
+  .chip{padding:10px 22px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:22px;color:var(--txt2)}
+  .chip.on{background:linear-gradient(180deg,#FFB35C,#E8791A);color:var(--ink);border-color:transparent}
+  .books{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin-top:24px}
+  .book{border-radius:22px;overflow:hidden;background:var(--panel);border:1px solid var(--line);
+    box-shadow:0 12px 22px rgba(18,8,3,.34);cursor:pointer}
+  .book .cover{aspect-ratio:16/9;overflow:hidden;background:#FBE7C8}
+  .book .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .book .meta{padding:18px 20px 20px}
+  .book .meta b{font-size:26px;font-weight:700;display:block}
+  .book .meta em{font-style:normal;font-size:22px;color:var(--txt3);margin-top:6px;display:block}
+
+  /* ===== 计划：日历 + 任务 ===== */
+  .plan-wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;margin-top:28px}
+  .cal-card{padding:28px 32px}
+  .cal-card .h{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800;margin-bottom:20px}
+  .cal-card .h .sel{margin-left:auto;font-size:24px;color:var(--txt3)}
+  .calx{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  .calx.h span{text-align:center;font-size:22px;color:var(--txt3);padding:6px 0}
+  .calx.days span{height:64px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#EBD3B4;background:rgba(255,255,255,.05)}
+  .calx.days span.n{background:linear-gradient(180deg,#FFB35C,#E8791A);color:#3B2013}
+  .calx.days span.r{background:rgba(247,201,72,.75);color:#3B2013}
+  .calx.days span.o{background:rgba(127,168,106,.85);color:#1C2417}
+  .calx.days span.w{background:transparent;color:#8A6A4D}
+  .calx.days span.do{background:linear-gradient(90deg,#F2921F 0 50%,#F7C948 50% 100%);color:#41230F}
+  .calx.days span.dg{background:linear-gradient(90deg,#F2921F 0 50%,#7FA86A 50% 100%);color:#fff}
+  .calx.days span.og{background:linear-gradient(90deg,#F7C948 0 50%,#7FA86A 50% 100%);color:#41230F}
+  .calx.days span.dog{background:linear-gradient(90deg,#F2921F 0 33.33%,#F7C948 33.33% 66.66%,#7FA86A 66.66% 100%);color:#41230F}
+  .legend-row{display:flex;gap:28px;margin-top:20px;font-size:22px;color:var(--txt3);flex-wrap:wrap}
+  .legend-row span{display:flex;align-items:center;gap:8px}
+  .legend-row i{width:16px;height:10px;border-radius:3px;display:inline-block}
+  .plan-tasks{display:flex;flex-direction:column;gap:22px}
+
+  /* ===== 记录页 ===== */
+  .stat-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:36px;margin-top:28px}
+  .bars-card{padding:28px 32px}
+  .bars-card .h{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800;margin-bottom:24px}
+  .bars-card .h .sel{margin-left:auto;font-size:22px;color:var(--txt3)}
+  .bars{display:flex;align-items:flex-end;gap:22px;height:220px}
+  .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;justify-content:flex-end}
+  .bars .b i{width:100%;max-width:56px;border-radius:10px;background:linear-gradient(180deg,rgba(255,235,210,.34),rgba(255,235,210,.20))}
+  .bars .b.hot i{background:linear-gradient(180deg,#FFD34E,#F08A2C);box-shadow:0 0 14px rgba(255,170,60,.5)}
+  .bars .b span{font-size:22px;color:var(--txt3)}
+  .badge-row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .bg1{border-radius:20px;background:var(--panel2);padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+  .bg1 img{width:72px;height:72px;object-fit:contain}
+  .bg1 b{font-size:24px;font-weight:800}
+  .bg1 em{font-style:normal;font-size:20px;color:var(--txt3)}
+  .log-card{padding:28px 32px}
+  .log-card .h{font-size:28px;font-weight:800;margin-bottom:18px}
+  .line{display:flex;align-items:center;gap:18px;padding:10px 0;border-top:1px solid var(--line)}
+  .line:first-of-type{border-top:0}
+  .line .tx{flex:1;min-width:0}
+  .line .tx b{font-size:24px;font-weight:700;display:block}
+  .line .tx span{font-size:20px;color:var(--txt3);margin-top:4px;display:block}
+  .line .val{font-size:24px;font-weight:800;color:var(--txt2);flex:0 0 auto}
+  .trophy-card{padding:28px 32px;display:flex;align-items:center;gap:24px}
+  .trophy-card img{width:110px;height:110px;object-fit:contain;flex:0 0 auto}
+  .trophy-card .tx{flex:1}
+  .trophy-card .tx span{font-size:22px;color:var(--txt3)}
+  .trophy-card .tx b{font-size:36px;font-weight:900;display:block;margin:4px 0}
+  .trophy-card .tx em{font-style:normal;font-size:22px;color:var(--txt2);display:block}
+
+  /* ===== 我的页 ===== */
+  .me-top{display:flex;align-items:center;gap:22px;margin-top:4px}
+  .me-top .ava{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:900;
+    background:linear-gradient(150deg,#FFC173,#E8871A);color:var(--ink);flex:0 0 auto}
+  .me-top .who b{font-size:30px;font-weight:800;display:block}
+  .me-top .who span{font-size:22px;color:var(--txt3);margin-top:4px}
+  .me-top .edit{margin-left:auto;padding:12px 26px;border-radius:999px;font-size:22px;font-weight:800;
+    background:var(--panel2);border:1px solid var(--line);color:var(--txt2)}
+  .me-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:14px}
+  .me-grp .gt{font-size:23px;font-weight:800;color:var(--txt2);margin:0 2px 8px}
+  .me-grp .gt + .card{margin-bottom:14px}
+  .me-box{padding:3px 28px}
+  .me-box .line{padding:5px 0}
+  .me-box .line .tx b{font-size:22px}
+  .me-box .line .tx span{font-size:18px;margin-top:2px}
+  .sw{width:56px;height:32px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;flex:0 0 auto}
+  .sw.on{background:linear-gradient(180deg,#FFB35C,#E8791A)}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#FFF6E6;transition:.2s}
+  .sw.on::after{left:27px}
+  .tv-input{flex:0 1 240px;min-width:0;height:52px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(255,255,255,.08);color:var(--txt);padding:0 18px;font-size:22px;font-family:inherit}
+  .tv-input::placeholder{color:var(--txt4)}
+  .spk-dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--txt4);flex:0 0 auto;display:grid;place-items:center;color:#fff;font-size:20px}
+  .spk-dot.on{background:var(--sage);border-color:var(--sage)}
+  .vol{width:180px;height:12px;border-radius:99px;background:rgba(255,255,255,.16);position:relative;flex:0 0 auto}
+  .vol i{position:absolute;left:0;top:0;bottom:0;width:60%;border-radius:99px;background:linear-gradient(90deg,#FFC173,#F2921F)}
+  .mini-btn{padding:10px 22px;border-radius:14px;font-size:22px;font-weight:800;font-family:inherit;cursor:pointer;border:1px solid var(--line)}
+  .mini-btn.g{background:linear-gradient(150deg,#FFC173,#E8871A);color:var(--ink)}
+  .mini-btn.p{background:var(--panel2);color:var(--txt2)}
+
+  /* ===== 覆盖层（阅读器 / 播放器） ===== */
+  .overlay{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;
+    background:radial-gradient(120% 80% at 50% 0%,#3A2013 0%,#1E1008 60%,#140A05 100%)}
+  .overlay.on{display:flex}
+  .ov-top{display:flex;align-items:center;gap:18px;padding:28px 48px}
+  .ov-top .icon-btn{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;flex:0 0 auto;
+    background:rgba(255,235,210,.12);border:1px solid var(--line);color:var(--txt2);cursor:pointer}
+  .ov-top .tt{flex:1;min-width:0;overflow:hidden}
+  .ov-top .tt b{font-size:30px;font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov-top .tt span{font-size:22px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov-spacer{flex:1}
+
+  /* 阅读器 */
+  .rd-stage{flex:1;display:grid;place-items:center;padding:0 48px}
+  .rd-stage img{max-width:100%;max-height:100%;border-radius:24px;object-fit:contain;
+    box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .rd-foot{display:flex;align-items:center;gap:32px;padding:24px 48px 36px}
+  .rd-foot .seek{flex:1;display:flex;align-items:center;gap:18px}
+  .rd-foot .seek span{font-size:22px;color:var(--txt2)}
+  .track{flex:1;height:12px;border-radius:99px;background:rgba(20,10,4,.55);border:1px solid rgba(255,225,190,.18);overflow:hidden}
+  .track i{display:block;height:100%;width:75%;border-radius:99px;background:linear-gradient(90deg,#FFC173,#F2921F)}
+  .rd-ctl{display:flex;gap:16px}
+  .rd-note{font-size:20px;color:var(--txt3)}
+
+  /* 播放器 */
+  .pv-stage{height:420px;margin:0 48px;border-radius:26px;position:relative;overflow:hidden;
+    background:#000;border:1px solid var(--line)}
+  .pv-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82}
+  .pv-stage .badge{position:absolute;top:24px;left:24px;z-index:2;padding:10px 22px;border-radius:999px;
+    background:rgba(20,10,4,.6);border:1px solid var(--line);font-size:22px;font-weight:800}
+  .pv-panel{flex:1;display:flex;flex-direction:column;gap:22px;padding:26px 48px 20px}
+  .pv-seek{display:flex;align-items:center;gap:18px}
+  .pv-seek span{font-size:22px;color:var(--txt2);font-variant-numeric:tabular-nums}
+  .pv-ctl{display:flex;align-items:center;gap:22px;justify-content:center}
+  .pv-ctl .cbtn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+    background:var(--panel2);border:1px solid var(--line);color:var(--txt2);cursor:pointer}
+  .pv-ctl .cbtn.play{width:84px;height:84px;background:linear-gradient(160deg,#FFC173,#E8871A);color:var(--ink)}
+  .pv-grp{display:flex;align-items:center;gap:20px}
+  .pv-grp .lb{font-size:22px;color:var(--txt3);flex:0 0 260px}
+  .chips.rate{display:flex;gap:14px;flex-wrap:wrap}
+  .mastery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1}
+  .mastery .m{border-radius:20px;padding:18px 22px;background:var(--panel2);border:1px solid var(--line);text-align:center;cursor:pointer}
+  .mastery .m b{font-size:24px;font-weight:800;display:block}
+  .mastery .m span{font-size:19px;color:var(--txt3);margin-top:4px;display:block}
+  .mastery .m.on{border-color:var(--focus);background:rgba(255,171,94,.14)}
+  .pv-actions{display:flex;gap:18px;align-items:center}
+  .pv-actions .btn{flex:1;height:64px}
+  .pv-done{display:flex;flex-direction:column;gap:10px;align-items:center;padding-bottom:20px}
+  .pv-done .big-btn{width:420px;height:68px;border-radius:999px;font-size:26px;font-weight:900;font-family:inherit;cursor:pointer;
+    background:linear-gradient(180deg,#FFC173,#F2921F);color:var(--ink);border:0;box-shadow:0 10px 22px rgba(0,0,0,.4)}
+  .pv-done .note{font-size:20px;color:var(--txt3)}
+
+  /* 键位提示 */
+  .hints{position:absolute;left:261px;bottom:24px;right:0;display:flex;justify-content:center;z-index:10}
+  .hints .bar{display:flex;gap:32px;padding:16px 32px;border-radius:999px;background:var(--panel);
+    border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .hints .hk{display:flex;align-items:center;gap:10px;font-size:24px;color:var(--txt2)}
+  .hints .hk i{font-style:normal;color:var(--focus);font-weight:800}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- 左侧竖栏 -->
+  <aside class="rail">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div><b>Temporis</b><span>LEARN IN RHYTHM</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="item on" data-view="v-today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>今日学习
+      </div>
+      <div class="item" data-view="v-books">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>绘本阅读
+      </div>
+      <div class="item" data-view="v-plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>计划
+      </div>
+      <div class="item" data-view="v-stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>学习记录
+      </div>
+      <div class="item" data-view="v-me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-4 3.8-6 7-6s5.8 2 7 6"/></svg>我的
+      </div>
+    </nav>
+    <div class="rail-foot">
+      <div><b>局域网</b><span>192.168.91.130</span></div>
+      <div><b>后端 / 前端</b><span>v0.4.3</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ============ 今日 ============ -->
+    <section class="view on" id="v-today">
+      <div class="head">
+        <div>
+          <div class="hi">Hi，可可 ♥</div>
+          <h1>今天学这 4 项
+            <svg class="uline" viewBox="0 0 240 14" preserveAspectRatio="none"><path d="M4 9c46-5 96-7 150-6 30 .5 58 2 82 4" fill="none" stroke="var(--orange-hi)" stroke-width="5" stroke-linecap="round"/></svg>
+          </h1>
+          <div class="sub">12月3日 周四 · 儿童模式 · 预算 30 分钟</div>
+        </div>
+        <div class="head-right">
+          <div class="clock">09:37</div>
+          <div class="who"><i>可</i>可可</div>
+        </div>
+      </div>
+      <div class="hero">
+        <img class="fox" src="../theme/skins/storybook/assets/fox.png" alt="">
+        <img class="sun" src="../theme/skins/storybook/assets/sun.png" alt="">
+      </div>
+      <div class="card streak-card">
+        <div class="flame">🔥</div>
+        <div class="streak-mid">
+          <div class="t">连续 2 天 · 已学 4/30 分钟</div>
+          <div class="legend">
+            <span><i class="k" style="background:var(--gold)"></i>复习 4/9 分</span>
+            <span><i class="k" style="background:var(--orange)"></i>新学 0/21 分</span>
+            <span><i class="k" style="background:var(--sage)"></i>完成 1/4 项</span>
+          </div>
+        </div>
+        <div class="ring">
+          <svg viewBox="0 0 66 66">
+            <circle class="rg" cx="33" cy="33" r="27"/>
+            <circle class="rf" cx="33" cy="33" r="27" stroke-dasharray="170" stroke-dashoffset="114"/>
+          </svg>
+          <div class="tx"><b>33%</b><small>任务</small></div>
+        </div>
+      </div>
+      <div class="sec"><h2>今日任务</h2><span>4 项 · 已完成 1</span></div>
+      <div class="pills">
+        <div class="pill p-peach done" data-open="ov-reader">
+          <div class="ic"><img src="../theme/skins/storybook/assets/ic-phonics.png" alt=""></div>
+          <div class="tx"><b>复习绘本《At The Zoo》</b><em>◷ 4 分钟 · 已完成</em></div>
+          <div class="chev">✓</div>
+        </div>
+        <div class="pill p-gold" data-open="ov-player">
+          <div class="ic"><img src="../theme/skins/storybook/assets/ic-story.png" alt=""></div>
+          <div class="tx"><b>视频 · Colors · Blue</b><em>◷ 5 分钟 · 已看 42%，02:05 继续</em></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="pill p-mint" data-open="ov-player">
+          <div class="ic"><img src="../theme/skins/storybook/assets/ic-numbers.png" alt=""></div>
+          <div class="tx"><b>听力 · 精听 Unit 2</b><em>◷ 8 分钟 · 待学，可推到小爱</em></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="pill p-pink" data-open="ov-reader">
+          <div class="ic"><img src="../theme/skins/storybook/assets/ic-phonics.png" alt=""></div>
+          <div class="tx"><b>绘本 · The Cat</b><em>◷ 3 分钟 · 读满 80% 自动完成</em></div>
+          <div class="chev">›</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 绘本 ============ -->
+    <section class="view" id="v-books">
+      <div class="head">
+        <div>
+          <div class="hi"><span class="av">可</span> 本地绘本 · 已匹配 4468 本</div>
+          <h1>我的绘本
+            <svg class="uline" viewBox="0 0 240 12" preserveAspectRatio="none"><path d="M4 8c46-4 96-6 150-5 30 .5 58 2 82 4" fill="none" stroke="var(--orange-hi)" stroke-width="5" stroke-linecap="round"/></svg>
+          </h1>
+          <div class="sub">搜索绘本名 · GK / G1 / G2 · 每页停留 &gt;3s 记有效页</div>
+        </div>
+      </div>
+      <div class="bk-tools">
+        <input class="bk-search" type="search" placeholder="搜索绘本名…" autocomplete="off">
+        <button class="btn g">加载更多</button>
+      </div>
+      <div class="chips">
+        <span class="chip on">全部</span><span class="chip">GK</span><span class="chip">G1</span><span class="chip">G2</span>
+        <span class="chip">已读完</span><span class="chip">读到一半</span><span class="chip">未开始</span>
+      </div>
+      <div class="books">
+        <div class="book done" data-open="ov-reader">
+          <div class="cover"><img src="../theme/skins/storybook/assets/book-ill-1.jpg" alt=""></div>
+          <div class="meta"><b>At The Zoo</b><em>12/16 页</em></div>
+        </div>
+        <div class="book" data-open="ov-reader">
+          <div class="cover"><img src="../theme/skins/storybook/assets/book-ill-2.jpg" alt=""></div>
+          <div class="meta"><b>My Dog</b><em>8/16 页</em></div>
+        </div>
+        <div class="book done" data-open="ov-reader">
+          <div class="cover"><img src="../theme/skins/storybook/assets/w-apple.png" alt=""></div>
+          <div class="meta"><b>Apple Tree</b><em>16/16 页</em></div>
+        </div>
+        <div class="book" data-open="ov-reader">
+          <div class="cover"><img src="../theme/skins/storybook/assets/w-cat.png" alt=""></div>
+          <div class="meta"><b>The Cat</b><em>3/16 页</em></div>
+        </div>
+        <div class="book" data-open="ov-reader">
+          <div class="cover"><img src="../theme/skins/storybook/assets/w-ball.png" alt=""></div>
+          <div class="meta"><b>Ball Game</b><em>1/12 页</em></div>
+        </div>
+        <div class="book" data-open="ov-player">
+          <div class="cover"><img src="../theme/skins/storybook/assets/video-cover.jpg" alt=""></div>
+          <div class="meta"><b>Sunset Walk</b><em>未开始</em></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 计划 ============ -->
+    <section class="view" id="v-plan">
+      <div class="head">
+        <div>
+          <div class="hi">课表由人定，执行交给系统</div>
+          <h1>学习计划
+            <svg class="uline" viewBox="0 0 240 12" preserveAspectRatio="none"><path d="M4 8c46-4 96-6 150-5 30 .5 58 2 82 4" fill="none" stroke="var(--orange-hi)" stroke-width="5" stroke-linecap="round"/></svg>
+          </h1>
+          <div class="sub">kids-en-pilot · 12/02 – 12/10 · 7 个学习日 · 每日 3 项</div>
+        </div>
+      </div>
+      <div class="plan-wrap">
+        <div class="card cal-card">
+          <div class="h"><span>📅</span>2026 年 12 月<span class="sel">‹ &nbsp;›</span></div>
+          <div class="calx h"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="calx days" style="margin-top:10px">
+            <span class="w"></span><span class="dog">1</span><span class="dog">2</span><span class="do today">3</span><span class="do">4</span><span class="og">5</span><span class="d">6</span><span class="do">7</span><span class="dog">8</span><span class="d">9</span><span class="o">10</span><span class="w">11</span><span class="w">12</span><span class="w">13</span><span class="w">14</span><span class="w">15</span><span class="w">16</span><span class="w">17</span><span class="w">18</span><span class="w">19</span><span class="w">20</span><span class="w">21</span><span class="w">22</span><span class="w">23</span><span class="w">24</span><span class="w">25</span><span class="w">26</span><span class="w">27</span><span class="w">28</span><span class="w">29</span><span class="w">30</span><span class="w">31</span>
+          </div>
+          <div class="legend-row">
+            <span><i style="background:#F2921F"></i>新学</span>
+            <span><i style="background:#F7C948"></i>复习</span>
+            <span><i style="background:#7FA86A"></i>已完成</span>
+            <span><i style="background:rgba(255,255,255,.16)"></i>休息</span>
+          </div>
+        </div>
+        <div class="plan-tasks">
+          <div class="sec" style="margin-top:0"><h2>当日任务</h2><span>12/03</span></div>
+          <div class="pill p-peach done">
+            <div class="ic"><img src="../theme/skins/storybook/assets/ic-phonics.png" alt=""></div>
+            <div class="tx"><b>复习 · 绘本《At The Zoo》</b><em>◷ 4 分钟 · 已完成</em></div>
+            <div class="chev">✓</div>
+          </div>
+          <div class="pill p-gold">
+            <div class="ic"><img src="../theme/skins/storybook/assets/ic-story.png" alt=""></div>
+            <div class="tx"><b>视频 · Yakka Dee 第 3 集</b><em>◷ 5 分钟 · 待开始</em></div>
+            <div class="chev">›</div>
+          </div>
+          <div class="pill p-mint">
+            <div class="ic"><img src="../theme/skins/storybook/assets/ic-numbers.png" alt=""></div>
+            <div class="tx"><b>听力 · 精听 Unit 1</b><em>◷ 8 分钟 · 已顺延</em></div>
+            <div class="chev">›</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 记录 ============ -->
+    <section class="view" id="v-stats">
+      <div class="head">
+        <div>
+          <div class="hi">🐻 小小学习者 ›</div>
+          <h1>我的学习记录
+            <svg class="uline" viewBox="0 0 240 12" preserveAspectRatio="none"><path d="M4 8c46-4 96-6 150-5 30 .5 58 2 82 4" fill="none" stroke="var(--orange-hi)" stroke-width="5" stroke-linecap="round"/></svg>
+          </h1>
+          <div class="sub">12/01 ~ 12/07 · 本周 5 / 8 项 · 连续 2 天 · 46 分钟</div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="card bars-card">
+          <div class="h"><span>📊</span>每日学习时长<span class="sel">峰值 26 分钟</span></div>
+          <div class="bars">
+            <div class="b"><i style="height:30%"></i><span>一</span></div>
+            <div class="b"><i style="height:55%"></i><span>二</span></div>
+            <div class="b"><i style="height:20%"></i><span>三</span></div>
+            <div class="b"><i style="height:75%"></i><span>四</span></div>
+            <div class="b"><i style="height:45%"></i><span>五</span></div>
+            <div class="b hot"><i style="height:65%"></i><span>六</span></div>
+            <div class="b hot"><i style="height:35%"></i><span>日</span></div>
+          </div>
+        </div>
+        <div class="card trophy-card">
+          <img src="../theme/skins/storybook/assets/trophy.png" alt="">
+          <div class="tx">
+            <span>本周完成</span>
+            <b>62%</b>
+            <em>复习：记得 3 · 模糊 2 · 忘记 1</em>
+          </div>
+        </div>
+      </div>
+      <div class="stat-grid" style="margin-top:36px">
+        <div class="card log-card">
+          <div class="h">⏱ 系统调整日志</div>
+          <div class="line"><div class="tx"><b>08:12 顺延 · 视频《Colors》</b><span>→ 12/05 有空的一天</span></div><div class="val">顺延</div></div>
+          <div class="line"><div class="tx"><b>19:40 延期 · 听力 Unit 2</b><span>→ 12/06 机动日</span></div><div class="val">延期</div></div>
+        </div>
+        <div class="card" style="padding:28px 32px">
+          <div class="h" style="font-size:28px;font-weight:800;margin-bottom:18px">📦 素材消耗</div>
+          <div class="badge-row">
+            <div class="bg1"><img src="../theme/skins/storybook/assets/badge-star.png" alt=""><b>视频 3/8</b><em>38% 完成</em></div>
+            <div class="bg1"><img src="../theme/skins/storybook/assets/badge-reader.png" alt=""><b>听力 1/3</b><em>33% 完成</em></div>
+            <div class="bg1"><img src="../theme/skins/storybook/assets/badge-rocket.png" alt=""><b>文档 2/4</b><em>50% 完成</em></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 我的 ============ -->
+    <section class="view" id="v-me">
+      <div class="me-top">
+        <div class="ava">可</div>
+        <div class="who"><b>可可</b><span>家庭档案 · 多学习者切换</span></div>
+        <div class="edit">编辑</div>
+      </div>
+      <div class="me-grid">
+        <div class="me-grp">
+          <div class="gt">档案列表</div>
+          <div class="card me-box">
+            <div class="line"><div class="tx"><b>可可</b><span>每日 30 分钟 · 已排 12/02 ~ 12/10</span></div><div class="val" style="color:#A9D48E">当前</div></div>
+            <div class="line"><div class="tx"><b>乐乐</b><span>点击切换使用该档案</span></div><div class="val">切换 ›</div></div>
+            <div class="line"><div class="tx"><b>新档案</b><span>给另一位小学习者起个名字</span></div>
+              <input class="tv-input" type="text" maxlength="20" placeholder="名字，如：乐乐">
+              <button class="mini-btn g">创建</button><button class="mini-btn p">取消</button>
+            </div>
+          </div>
+
+          <div class="gt">播放偏好</div>
+          <div class="card me-box">
+            <div class="line"><div class="tx"><b>默认倍速</b><span>超过 1.5x 不计入有效时长</span></div><div class="val">1.0x</div></div>
+            <div class="line"><div class="tx"><b>护眼提醒</b><span>连续 30 分钟提醒休息</span></div><div class="sw on"></div></div>
+            <div class="line"><div class="tx"><b>完成自动下一条</b><span>完成后自动拉取下一项任务</span></div><div class="sw"></div></div>
+          </div>
+
+          <div class="gt">设备与服务</div>
+          <div class="card me-box">
+            <div class="line"><div class="tx"><b>本地后端</b><span>192.168.91.130:8899 · v0.4.3</span></div><div class="val" style="color:#A9D48E">正常</div></div>
+          </div>
+
+          <div class="gt">课表</div>
+          <div class="card me-box">
+            <div class="line"><div class="tx"><b>导入课表 / 重算计划</b><span>导入 JSON 后按容量与机动日重排今日计划</span></div><button class="mini-btn p">导入</button><button class="mini-btn g">重算</button></div>
+          </div>
+        </div>
+
+        <div class="me-grp">
+          <div class="gt">音箱播放组</div>
+          <div class="card me-box">
+            <div class="line"><div class="spk-dot on">✓</div><div class="tx"><b>客厅小爱</b><span>智能音箱 · 在线</span></div><div class="val" style="color:#A9D48E">播放组</div></div>
+            <div class="line"><div class="spk-dot on">✓</div><div class="tx"><b>卧室小爱</b><span>智能音箱 · 在线</span></div><div class="val" style="color:#A9D48E">播放组</div></div>
+            <div class="line"><div class="spk-dot"></div><div class="tx"><b>书房音箱</b><span>智能音箱 · 离线</span></div><div class="val">未选</div></div>
+          </div>
+
+          <div class="gt">晨间播报</div>
+          <div class="card me-box">
+            <div class="line"><div class="tx"><b>开启定时播报</b><span>到点让小爱朗读今日学习和复习</span></div><div class="sw on"></div></div>
+            <div class="line"><div class="tx"><b>播报时间</b><span>上次播报 07:30 · 失败 1 次</span></div><div class="val">07:30</div></div>
+            <div class="line"><div class="tx"><b>档案 · 音箱</b><span>朗读档案与播报音箱</span></div><div class="val">可可 · 客厅小爱</div></div>
+            <div class="line"><div class="tx"><b>播报音量</b><span>0 ~ 100</span></div><div class="vol"><i></i></div><div class="val">60</div></div>
+          </div>
+
+          <div class="gt">外观主题</div>
+          <div class="card me-box">
+            <div class="line"><div class="tx"><b>皮肤包 · 黏土故事</b><span>换皮不动结构，两套皮肤共用素材槽位</span></div><div class="val">storybook ›</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 阅读器覆盖层 ============ -->
+  <div class="overlay" id="ov-reader">
+    <div class="ov-top">
+      <button class="icon-btn" data-close="ov-reader" aria-label="返回书架">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="width:22px;height:22px"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="tt"><b>At The Zoo</b><span>绘本 · 第 12 / 16 页 · 已读 5 页有效</span></div>
+      <div class="ov-spacer"></div>
+      <button class="icon-btn" title="缩放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg></button>
+      <button class="icon-btn" title="全屏阅读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="rd-stage">
+      <img src="../theme/skins/storybook/assets/book-ill-1.jpg" alt="At The Zoo 第 12 页">
+    </div>
+    <div class="rd-foot">
+      <div class="seek">
+        <span>有效 5 / 16 页</span>
+        <div class="track"><i style="width:75%"></i></div>
+        <span>第 12 页</span>
+      </div>
+      <div class="rd-ctl">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M11 5L4 12l7 7"/><path d="M20 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn" style="background:var(--panel3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M13 5l7 7-7 7"/><path d="M4 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="rd-note">◀ ▶ 翻页 · 每页停留 &gt;3s 计入有效页</div>
+    </div>
+  </div>
+
+  <!-- ============ 播放器覆盖层 ============ -->
+  <div class="overlay" id="ov-player">
+    <div class="ov-top">
+      <button class="icon-btn" data-close="ov-player" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="width:22px;height:22px"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="tt"><b>Colors · Blue</b><span>视频 · 已看 42%，02:05 继续</span></div>
+      <div class="ov-spacer"></div>
+      <button class="icon-btn" title="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+      <button class="icon-btn" title="全屏播放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+
+    <div class="pv-stage">
+      <img src="../theme/skins/storybook/assets/video-cover.jpg" alt="">
+      <span class="badge">视频</span>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-seek">
+        <span>02:05</span>
+        <div class="track"><i style="width:42%"></i></div>
+        <span>05:00</span>
+      </div>
+      <div class="pv-ctl">
+        <button class="cbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:24px;height:24px"><path d="M11 5L4 12l7 7"/><path d="M20 5l-7 7 7 7"/></svg></button>
+        <button class="cbtn play"><svg viewBox="0 0 24 24" fill="currentColor" style="width:32px;height:32px"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="cbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:24px;height:24px"><path d="M13 5l7 7-7 7"/><path d="M4 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="pv-grp">
+        <span class="lb">倍速</span>
+        <div class="chips rate">
+          <span class="chip">0.75x</span><span class="chip on">1.0x</span><span class="chip">1.25x</span><span class="chip">1.5x</span><span class="chip">2.0x</span>
+        </div>
+      </div>
+      <div class="pv-grp">
+        <span class="lb">这段学得怎么样？<br>（影响下次复习间隔）</span>
+        <div class="mastery">
+          <div class="m"><b>不熟悉</b><span>明天再复习</span></div>
+          <div class="m on"><b>一般</b><span>2 天后复习</span></div>
+          <div class="m"><b>熟练</b><span>4 天后复习</span></div>
+        </div>
+      </div>
+      <div class="pv-actions">
+        <button class="btn p">播放视频</button>
+        <button class="btn p">停止小爱</button>
+      </div>
+      <div class="pv-done">
+        <button class="big-btn">完成本次学习</button>
+        <span class="note">视频有效播放 ≥90% 自动完成，拖动与 &gt;1.5x 倍速不计入</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hints">
+    <div class="bar">
+      <div class="hk"><i>◀ ▶</i>左右移动</div>
+      <div class="hk"><i>OK</i>打开</div>
+      <div class="hk"><i>▲ ▼</i>上下切换</div>
+      <div class="hk"><i>返回</i>上一步</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fitTv(){
+    var s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    document.getElementById('stage').style.transform = 'scale('+s+')';
+  }
+  fitTv();
+  window.addEventListener('resize', fitTv);
+
+  var nav = document.getElementById('nav');
+  function activate(id){
+    nav.querySelectorAll('.item').forEach(function(n){n.classList.toggle('on', n.dataset.view===id)});
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on', v.id===id)});
+    closeOv();
+  }
+  function openOv(id){
+    document.querySelectorAll('.overlay').forEach(function(o){o.classList.remove('on')});
+    document.getElementById(id).classList.add('on');
+  }
+  function closeOv(){
+    document.querySelectorAll('.overlay').forEach(function(o){o.classList.remove('on')});
+  }
+  nav.addEventListener('click', function(e){
+    var it = e.target.closest('.item');
+    if(!it) return;
+    activate(it.dataset.view);
+  });
+  document.body.addEventListener('click', function(e){
+    var open = e.target.closest('[data-open]');
+    if(open){ openOv(open.dataset.open); return; }
+    var close = e.target.closest('[data-close]');
+    if(close){ closeOv(); }
+  });
+  if(location.hash){
+    var h = location.hash.slice(1);
+    if(h.indexOf('ov-')===0) openOv(h); else activate(h);
+  }
+</script>
+</body>
+</html>
