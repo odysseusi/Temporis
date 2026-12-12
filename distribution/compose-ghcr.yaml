@@ -1,0 +1,42 @@
+# Temporis 一键安装（GHCR 镜像版）
+# 由 install-ghcr.sh 生成到目标目录，不需要源码、不需要 local build。
+# 镜像来源：ghcr.io/odysseusi/temporis:<VERSION> / :latest（公开可拉取）
+services:
+  mvp-backend:
+    image: ghcr.io/odysseusi/temporis:${VERSION:-latest}
+    container_name: temporis
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8899}:8899"
+      - "${SONGLOFT_PORT:-58091}:58091"
+    volumes:
+      # 学习库 / 令牌 / 备份：容器重建也不丢
+      - ./data:/app/data
+      - ./songloft-data:/opt/songloft/data
+      - ./songloft-music:/opt/songloft/music
+      # 用户自己的媒体目录，挂到代码默认路径（课表/封面路径不用改）
+      - "${MEDIA_DIR}:/vol00/HGST HTS541010A9E680/kids:ro"
+    environment:
+      TZ: Asia/Shanghai
+      MEDIA_ROOT: /vol00/HGST HTS541010A9E680/kids
+      VIDEO_ROOTS: /vol00/HGST HTS541010A9E680/kids/1.0 Video
+      VIDEO_ROOTS_EXTRA: /vol00/HGST HTS541010A9E680/kids/video
+      AUDIO_ROOTS: /vol00/HGST HTS541010A9E680/kids/2.0 Audio
+      BOOK_ROOTS: /vol00/HGST HTS541010A9E680/kids/3.0 Book
+      EXTRA_VIDEO_ROOTS: /vol00/HGST HTS541010A9E680/kids/1.0 Video,/vol00/HGST HTS541010A9E680/kids/4.0 Movie
+      SONGLOFT_DISABLE: ${SONGLOFT_DISABLE:-1}
+      SONGLOFT_BASE: http://127.0.0.1:58091
+      SONGLOFT_ADMIN_USER: ${SONGLOFT_ADMIN_USER:-admin}
+      SONGLOFT_ADMIN_PASSWORD: ${SONGLOFT_ADMIN_PASSWORD:-}
+      SONGLOFT_ACCOUNT_ID: ${SONGLOFT_ACCOUNT_ID:-}
+      SONGLOFT_DEVICE_ID: ${SONGLOFT_DEVICE_ID:-}
+      SONGLOFT_TOKEN_FILE: /app/data/songloft_token.txt
+      SONGLOFT_MUSIC_ROOT: /vol00/HGST HTS541010A9E680/kids/2.0 Audio
+    labels:
+      - "com.docker.compose.project=temporis"
+      - "com.docker.compose.service=mvp-backend"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="storybook">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temporis 管理后台 · Web</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script>window.TEMPORIS_ROOT="/theme/skins/";</script>
+<link id="skin-css" rel="stylesheet" href="/theme/skins/storybook/skin.css">
+<script src="/theme/skin-core.js?v=2"></script>
+<script src="/theme/skins/storybook/skin.js"></script>
+<script src="/theme/skins/paper/skin.js"></script>
+<script src="/theme/skins/forest/skin.js"></script>
+<script src="/theme/skins/night/skin.js"></script>
+<style>
+  /* ============ 结构常量 + 兜底（皮肤包覆盖 --ad-* 与主色） ============ */
+  :root{
+    --ad-bg:#F1E2C9; --ad-side:#3B2114; --ad-side-2:#4A2A18;
+    --ad-side-ink:#F3D9B8; --ad-side-ink-2:#B08E66;
+    --ad-card:#FFFDF7; --ad-card-2:#FBF0DC; --ad-card-3:#F5E6C8;
+    --ad-ink:#4A2513; --ad-ink-2:#8A6A48; --ad-ink-3:#B08E66;
+    --ad-line:rgba(74,37,19,.14); --ad-line-soft:rgba(74,37,19,.08);
+    --ad-on-cta:#4A2513; --ad-shadow:0 10px 24px rgba(74,37,19,.14);
+    /* 主色兜底，皮肤 css 会覆盖 */
+    --orange:#F2921F; --orange-hi:#FFB35C; --gold:#F7C948; --sage:#7FA86A; --coral:#F2685A; --sky:#6FBFDF;
+    --g-cta:linear-gradient(150deg,#FFC173,#E8871A);
+    --r-md:16px; --r-lg:22px;
+    --f:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--f);color:var(--ad-ink);background:var(--ad-bg);font-size:14px;line-height:1.5}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ad-ink)}
+
+  .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+
+  /* ============ 侧栏 ============ */
+  .side{background:var(--ad-side);color:var(--ad-side-ink);display:flex;flex-direction:column;padding:22px 16px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:12px;padding:4px 10px 22px}
+  .brand .logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+    background:var(--g-cta);color:var(--ad-on-cta);font:800 20px var(--f)}
+  .brand b{font-size:17px;font-weight:800;color:var(--ad-side-ink);white-space:nowrap}
+  .brand span{display:block;font-size:11px;color:var(--ad-side-ink-2);letter-spacing:.08em;margin-top:2px}
+  .nav{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .nav .item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:var(--ad-side-ink-2);
+    font-size:14px;font-weight:600;cursor:pointer;border:1px solid transparent}
+  .nav .item svg{width:19px;height:19px;stroke-width:1.9;flex:0 0 auto}
+  .nav .item:hover{background:var(--ad-side-2);color:var(--ad-side-ink)}
+  .nav .item.on{background:var(--g-cta);color:var(--ad-on-cta);font-weight:800}
+  .side-foot{margin-top:auto;padding-top:18px;border-top:1px solid var(--ad-line)}
+  .side-foot .pf{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--ad-side-2)}
+  .side-foot .pf i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;
+    background:var(--g-cta);color:var(--ad-on-cta)}
+  .side-foot .pf b{font-size:13px;color:var(--ad-side-ink);display:block}
+  .side-foot .pf span{font-size:11px;color:var(--ad-side-ink-2)}
+  .svc{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:0 12px}
+  .svc .row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ad-side-ink-2)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ad-ink-3)}
+  .dot.ok{background:var(--sage)} .dot.warn{background:var(--gold)} .dot.bad{background:var(--coral)}
+
+  /* ============ 主区 ============ */
+  .main{padding:26px 32px 48px;min-width:0}
+  .topbar{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+  .topbar h1{font-size:22px;font-weight:800;letter-spacing:.01em;color:var(--ad-ink)}
+  .topbar .sub{font-size:13px;color:var(--ad-ink-2);margin-top:2px}
+  .topbar .spacer{margin-left:auto}
+  .seg{display:flex;gap:6px;background:var(--ad-card-3);border-radius:14px;padding:4px}
+  .seg button{border:0;background:transparent;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--ad-ink-2)}
+  .seg button.on{background:var(--ad-card);color:var(--ad-ink);box-shadow:var(--ad-shadow)}
+  .date-pill{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:14px;background:var(--ad-card);border:1px solid var(--ad-line);font-size:13px;color:var(--ad-ink-2)}
+
+  .view{display:none}
+  .view.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ============ 卡片 / 栅格 ============ */
+  .card{background:var(--ad-card);border:1px solid var(--ad-line-soft);border-radius:var(--r-lg);box-shadow:var(--ad-shadow);padding:20px}
+  .card h3{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;align-items:baseline;gap:10px;color:var(--ad-ink)}
+  .card h3 span{font-size:12px;color:var(--ad-ink-3);font-weight:500}
+  .grid{display:grid;gap:18px}
+  .g-4{grid-template-columns:repeat(4,1fr)}
+  .g-3{grid-template-columns:repeat(3,1fr)}
+  .g-2{grid-template-columns:repeat(2,1fr)}
+  .cols-2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+  .mt{margin-top:18px}
+
+  .stat{background:var(--ad-card);border:1px solid var(--ad-line-soft);border-radius:var(--r-lg);box-shadow:var(--ad-shadow);padding:18px 20px}
+  .stat .lb{font-size:12px;color:var(--ad-ink-2);display:flex;align-items:center;gap:8px}
+  .stat .num{font-size:30px;font-weight:900;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--ad-ink)}
+  .stat .num small{font-size:13px;font-weight:600;color:var(--ad-ink-3);margin-left:4px}
+  .stat .foot{font-size:12px;color:var(--ad-ink-3);margin-top:6px}
+  .stat .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--ad-card-3)}
+
+  /* ============ 按钮 ============ */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:9px 16px;font-size:13px;font-weight:700;border:1px solid var(--ad-line);background:var(--ad-card-2);color:var(--ad-ink)}
+  .btn.g{background:var(--g-cta);color:var(--ad-on-cta);border-color:transparent}
+  .btn.p{background:var(--ad-card-2)}
+  .btn.danger{background:rgba(242,104,90,.12);color:var(--coral);border-color:rgba(242,104,90,.25)}
+  .btn.sm{padding:6px 12px;font-size:12px;border-radius:10px}
+  .btn:hover{filter:brightness(1.03)}
+
+  /* ============ 表格 ============ */
+  .table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+  .table th{font-size:12px;color:var(--ad-ink-3);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--ad-line)}
+  .table td{padding:13px 12px;border-bottom:1px solid var(--ad-line-soft);vertical-align:middle}
+  .table tr:last-child td{border-bottom:0}
+  .table .title{font-weight:700;color:var(--ad-ink)}
+  .table .meta{font-size:12px;color:var(--ad-ink-3);margin-top:2px}
+  .row-actions{display:flex;gap:6px;justify-content:flex-end}
+
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+  .b-video{background:rgba(242,146,31,.16);color:var(--orange)}
+  .b-audio{background:rgba(111,191,223,.18);color:var(--sky)}
+  .b-doc{background:rgba(184,121,58,.16);color:#B8793A}
+  .b-review{background:rgba(247,201,72,.20);color:#9A7A16}
+  .st-done{background:rgba(127,168,106,.18);color:var(--sage)}
+  .st-doing{background:rgba(242,146,31,.16);color:var(--orange)}
+  .st-skip{background:var(--ad-card-3);color:var(--ad-ink-2)}
+  .st-defer{background:rgba(184,121,58,.16);color:#B8793A}
+
+  /* ============ 表单 ============ */
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:12px;color:var(--ad-ink-2);font-weight:600}
+  .field input,.field select,.field textarea{background:var(--ad-card-2);border:1px solid var(--ad-line);border-radius:12px;padding:10px 12px;outline:none}
+  .field textarea{resize:vertical;min-height:96px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .switch{position:relative;width:44px;height:25px;border-radius:999px;background:var(--ad-card-3);border:1px solid var(--ad-line);flex:0 0 auto;cursor:pointer}
+  .switch i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:.18s}
+  .switch.on{background:var(--sage)}
+  .switch.on i{left:21px}
+  .row-line{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--ad-line-soft)}
+  .row-line:last-child{border-bottom:0}
+  .row-line .info{flex:1}
+  .row-line .info b{display:block;font-size:13px;color:var(--ad-ink)}
+  .row-line .info span{font-size:12px;color:var(--ad-ink-3)}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:6px 13px;border-radius:999px;background:var(--ad-card-2);border:1px solid var(--ad-line);font-size:12px;color:var(--ad-ink-2)}
+  .chip.on{background:var(--g-cta);color:var(--ad-on-cta);border-color:transparent;font-weight:700}
+
+  /* 柱图 */
+  .bars{display:flex;align-items:flex-end;gap:14px;height:150px;padding-top:10px}
+  .bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+  .bars .bar{width:60%;max-width:34px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--orange-hi),var(--orange))}
+  .bars .bar.empty{background:var(--ad-card-3)}
+  .bars .day{font-size:11px;color:var(--ad-ink-3)}
+
+  .thumb{width:64px;height:44px;border-radius:10px;object-fit:cover;background:var(--ad-card-3);flex:0 0 auto}
+  .book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .book{background:var(--ad-card-2);border:1px solid var(--ad-line-soft);border-radius:var(--r-md);overflow:hidden;cursor:pointer}
+  .book .cover{aspect-ratio:16/10;background:var(--ad-card-3);overflow:hidden}
+  .book .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .book .meta{padding:12px 14px}
+  .book .meta b{font-size:13px;display:block;color:var(--ad-ink)}
+  .book .meta span{font-size:11px;color:var(--ad-ink-3)}
+
+  .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ad-side);color:var(--ad-side-ink);padding:11px 20px;border-radius:14px;font-size:13px;box-shadow:var(--ad-shadow);opacity:0;pointer-events:none;transition:.2s;z-index:50}
+  .toast.show{opacity:1}
+  .note{font-size:12px;color:var(--ad-ink-3);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== 侧栏 ===================== -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div><b>Temporis 管理台</b><span>ADMIN CONSOLE</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="item on" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        仪表盘
+      </div>
+      <div class="item" data-view="plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>
+        课表管理
+      </div>
+      <div class="item" data-view="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9 5v14"/></svg>
+        资料库
+      </div>
+      <div class="item" data-view="records">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+        学习记录
+      </div>
+      <div class="item" data-view="profiles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        儿童档案
+      </div>
+      <div class="item" data-view="speakers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+        音箱与播报
+      </div>
+      <div class="item" data-view="system">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+        系统与服务
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="pf"><i>可</i><div><b>可可</b><span>当前档案 · p-kids</span></div></div>
+      <div class="svc">
+        <div class="row"><span class="dot ok"></span>后端服务正常</div>
+        <div class="row"><span class="dot ok"></span>音箱 1 台在线</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== 主区 ===================== -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">仪表盘</h1>
+        <div class="sub" id="pageSub">今日学习概览与服务状态</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="seg" id="skinSwitch" title="切换皮肤"></div>
+      <div class="seg" id="profileSeg">
+        <button class="on">可可</button><button>弟弟</button>
+      </div>
+      <div class="date-pill">12 月 4 日 周五</div>
+    </div>
+
+    <!-- ============ 1. 仪表盘 ============ -->
+    <section class="view on" id="v-overview">
+      <div class="grid g-4">
+        <div class="stat">
+          <div class="lb"><span class="ic">🔥</span>连续学习</div>
+          <div class="num">1<small>天</small></div>
+          <div class="foot">最佳纪录 0 天</div>
+        </div>
+        <div class="stat">
+          <div class="lb"><span class="ic">⏱</span>本周时长</div>
+          <div class="num">22<small>分钟</small></div>
+          <div class="foot">日预算 30 分钟</div>
+        </div>
+        <div class="stat">
+          <div class="lb"><span class="ic">✓</span>本周完成</div>
+          <div class="num">0<small>/18 项</small></div>
+          <div class="foot">完成率 0%</div>
+        </div>
+        <div class="stat">
+          <div class="lb"><span class="ic">📚</span>今日任务</div>
+          <div class="num">7<small>项</small></div>
+          <div class="foot">已完成 0 / 7</div>
+        </div>
+      </div>
+
+      <div class="cols-2 mt">
+        <div class="card">
+          <h3>今日任务 <span>复习 6/9 分 · 新学 16/21 分</span></h3>
+          <table class="table">
+            <thead><tr><th>类型</th><th>标题</th><th>时长</th><th>状态</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge b-review">复习</span></td><td><div class="title">Yakka Dee S1 E01 · Banana</div><div class="meta">复习视频 · 第 1 次</div></td><td>2 分钟</td><td><span class="badge st-doing">待完成</span></td><td class="row-actions"><button class="btn sm p">打开</button></td></tr>
+              <tr><td><span class="badge b-audio">复习</span></td><td><div class="title">Yakka Dee S1 E01 · Banana</div><div class="meta">复习听力 · 第 1 次</div></td><td>2 分钟</td><td><span class="badge st-doing">待完成</span></td><td class="row-actions"><button class="btn sm p">打开</button></td></tr>
+              <tr><td><span class="badge b-doc">复习</span></td><td><div class="title">绘本 · Where Am I</div><div class="meta">复习绘本 · 第 1 次</div></td><td>2 分钟</td><td><span class="badge st-doing">待完成</span></td><td class="row-actions"><button class="btn sm p">打开</button></td></tr>
+              <tr><td><span class="badge b-doc">PDF</span></td><td><div class="title">绘本 · Word Families</div><div class="meta">绘本 · 阅读</div></td><td>4 分钟</td><td><span class="badge st-doing">待完成</span></td><td class="row-actions"><button class="btn sm p">打开</button></td></tr>
+              <tr><td><span class="badge b-video">视频</span></td><td><div class="title">Yakka Dee S1 E04 · Boots</div><div class="meta">视频 · 展示</div></td><td>5 分钟</td><td><span class="badge st-doing">待完成</span></td><td class="row-actions"><button class="btn sm p">开始学习</button></td></tr>
+              <tr><td><span class="badge b-audio">MP3</span></td><td><div class="title">Yakka Dee S1 E04 · Boots</div><div class="meta">听力 · 精听</div></td><td>3 分钟</td><td><span class="badge st-doing">待完成</span></td><td class="row-actions"><button class="btn sm p">播放</button></td></tr>
+              <tr><td><span class="badge b-doc">PDF</span></td><td><div class="title">绘本 · Mrs. Kelly's Class</div><div class="meta">绘本 · 阅读</div></td><td>4 分钟</td><td><span class="badge st-doing">待完成</span></td><td class="row-actions"><button class="btn sm p">打开</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>服务状态</h3>
+          <div class="row-line"><div class="info"><b>后端服务</b><span>/api/admin/health · 响应正常</span></div><span class="badge st-done">在线</span></div>
+          <div class="row-line"><div class="info"><b>音箱（小爱 Pro）</b><span>1 台在线 · 播放组已选</span></div><span class="badge st-done">在线</span></div>
+          <div class="row-line"><div class="info"><b>晨间播报</b><span>未启用 · 07:30 计划</span></div><span class="badge st-skip">关闭</span></div>
+          <div class="mt" style="display:flex;gap:10px">
+            <button class="btn g" data-toast="已刷新服务状态">刷新状态</button>
+            <button class="btn p" data-toast="已跳转系统与服务">进入系统页</button>
+          </div>
+          <p class="note mt">复习最多占 30% 预算，超出部分自动顺延到明天，不挤占新内容。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2. 课表管理 ============ -->
+    <section class="view" id="v-plan">
+      <div class="cols-2">
+        <div class="card">
+          <h3>导入课表 <span>POST /api/plan/import</span></h3>
+          <div class="form-grid">
+            <div class="field"><label>计划 ID</label><input value="plan-2026-12" placeholder="plan-id"></div>
+            <div class="field"><label>日预算（分钟）</label><input type="number" value="30"></div>
+            <div class="field"><label>开始日期</label><input type="date" value="2026-12-04"></div>
+            <div class="field"><label>结束日期</label><input type="date" value="2026-12-31"></div>
+            <div class="field"><label>最大预算（可选）</label><input type="number" placeholder="不填则等于日预算"></div>
+            <div class="field"><label>缓冲天数</label><input type="number" value="0"></div>
+          </div>
+          <div class="field"><label>课表 JSON（粘贴或上传文件）</label><textarea placeholder='{"plan_id":"…","start_date":"2026-12-04","days":[{"date":"2026-12-04","tasks":[…]}]}'></textarea></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn g" data-toast="课表已导入">导入课表</button>
+            <button class="btn p">上传 JSON 文件</button>
+            <button class="btn p" data-toast="已按规则重算今日计划">重算今日计划</button>
+          </div>
+          <p class="note mt">校验规则：结束日期不早于开始；休息日不排任务；单日总时长不超日预算；新学任务不超 70% 预算；任务 ID 不可重复。</p>
+        </div>
+        <div class="card">
+          <h3>月历概览 <span>新学 / 复习 / 已完成 / 休息</span></h3>
+          <div class="chips" style="margin-bottom:16px">
+            <span class="chip on">2026 年 12 月</span><span class="chip">上个月</span><span class="chip">下个月</span>
+          </div>
+          <table class="table">
+            <thead><tr><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th></tr></thead>
+            <tbody><tr>
+              <td><span class="badge b-review">1</span></td><td><span class="badge b-video">2</span></td><td><span class="badge b-doc">3</span></td><td><span class="badge st-done">4</span></td><td><span class="badge b-video">5</span></td><td><span class="badge st-skip">6</span></td><td><span class="badge st-skip">7</span></td>
+            </tr></tbody>
+          </table>
+          <div class="chips mt">
+            <span class="chip">● 新学</span><span class="chip">● 复习</span><span class="chip">● 已完成</span><span class="chip">● 休息日</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h3>任务排期 <span>可完成 / 顺延 / 跳过</span></h3>
+        <table class="table">
+          <thead><tr><th>日期</th><th>类型</th><th>标题</th><th>时长</th><th>掌握度</th><th>状态</th><th class="row-actions">操作</th></tr></thead>
+          <tbody>
+            <tr><td>12-04</td><td><span class="badge b-video">视频</span></td><td><div class="title">Yakka Dee S1 E04 · Boots</div></td><td>5 分</td><td>—</td><td><span class="badge st-doing">待完成</span></td>
+              <td class="row-actions"><button class="btn sm g" data-toast="已标记完成">完成</button><button class="btn sm p" data-toast="已顺延一天">顺延</button><button class="btn sm danger" data-toast="已跳过">跳过</button></td></tr>
+            <tr><td>12-04</td><td><span class="badge b-audio">听力</span></td><td><div class="title">Yakka Dee S1 E04 · Boots</div></td><td>3 分</td><td>—</td><td><span class="badge st-doing">待完成</span></td>
+              <td class="row-actions"><button class="btn sm g" data-toast="已标记完成">完成</button><button class="btn sm p" data-toast="已顺延一天">顺延</button><button class="btn sm danger" data-toast="已跳过">跳过</button></td></tr>
+            <tr><td>12-03</td><td><span class="badge b-review">复习</span></td><td><div class="title">绘本 · Word Families</div></td><td>4 分</td><td><span class="badge b-review">模糊</span></td><td><span class="badge st-defer">已顺延</span></td>
+              <td class="row-actions"><button class="btn sm p" data-toast="已顺延一天">顺延</button><button class="btn sm danger" data-toast="已跳过">跳过</button></td></tr>
+          </tbody>
+        </table>
+        <p class="note mt">漏学任务按「容量顺延 → 机动日 → 自动延期」三级处理，界面只告知结果，不需要手动补。</p>
+      </div>
+    </section>
+
+    <!-- ============ 3. 资料库 ============ -->
+    <section class="view" id="v-library">
+      <div class="card">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+          <div class="seg" id="libSeg">
+            <button class="on" data-lib="book">绘本</button><button data-lib="audio">音频</button><button data-lib="video">视频</button>
+          </div>
+          <div class="spacer" style="margin-left:auto"></div>
+          <input class="field" style="background:var(--ad-card-2);border:1px solid var(--ad-line);border-radius:12px;padding:9px 14px;width:260px" placeholder="搜索绘本名 / 系列…">
+        </div>
+
+        <div class="chips" id="bookChips">
+          <span class="chip on">全部书架</span><span class="chip">LittleFox L1-L2</span><span class="chip">Maisy 绘本</span><span class="chip">RAZ-AA-C</span><span class="chip">牛津树 1-14 级</span><span class="chip">海尼曼 GK-G2 高清</span>
+        </div>
+
+        <div class="book-grid mt" data-lib-panel="book">
+          <div class="book"><div class="cover"><img src="../theme/skins/storybook/assets/book-ill-1.jpg" alt=""></div><div class="meta"><b>Where Am I</b><span>LittleFox · 16 页</span></div></div>
+          <div class="book"><div class="cover"><img src="../theme/skins/storybook/assets/book-ill-2.jpg" alt=""></div><div class="meta"><b>Word Families</b><span>RAZ-AA · 12 页</span></div></div>
+          <div class="book"><div class="cover"><img src="../theme/skins/storybook/assets/video-cover.jpg" alt=""></div><div class="meta"><b>Mrs. Kelly's Class</b><span>牛津树 · 20 页</span></div></div>
+          <div class="book"><div class="cover"><img src="../theme/skins/storybook/assets/fox.png" alt=""></div><div class="meta"><b>At The Zoo</b><span>Maisy · 10 页</span></div></div>
+        </div>
+
+        <div class="table mt" data-lib-panel="audio" style="display:none">
+          <table class="table">
+            <thead><tr><th>曲目</th><th>文件夹</th><th>时长</th><th>格式</th><th class="row-actions">操作</th></tr></thead>
+            <tbody>
+              <tr><td><div class="title">Yakka Dee Spec E01 · Learn ABC</div></td><td>Learn ABC</td><td>—</td><td>MP3</td><td class="row-actions"><button class="btn sm p" data-toast="试听已下发音箱">试听</button></td></tr>
+              <tr><td><div class="title">Yakka Dee S1 E01 · Banana</div></td><td>Season 01</td><td>—</td><td>MP3</td><td class="row-actions"><button class="btn sm p" data-toast="试听已下发音箱">试听</button></td></tr>
+              <tr><td><div class="title">Yakka Dee S1 E04 · Boots</div></td><td>Season 01</td><td>—</td><td>MP3</td><td class="row-actions"><button class="btn sm p" data-toast="试听已下发音箱">试听</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-2 mt" data-lib-panel="video" style="display:none;border-radius:var(--r-md);padding:24px;text-align:center">
+          <p class="note">视频库未配置。配置后可在此检索视频并查看封面。</p>
+          <button class="btn p mt" data-toast="前往系统页检查媒体库配置">检查配置</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. 学习记录 ============ -->
+    <section class="view" id="v-records">
+      <div class="grid g-4">
+        <div class="stat"><div class="lb">连续学习</div><div class="num">0<small>天</small></div><div class="foot">本周 0 天有记录</div></div>
+        <div class="stat"><div class="lb">本周时长</div><div class="num">0<small>分</small></div><div class="foot">完成 0 / 18 项</div></div>
+        <div class="stat"><div class="lb">复习掌握率</div><div class="num">—</div><div class="foot">记得 / 模糊 / 忘记</div></div>
+        <div class="stat"><div class="lb">素材消耗</div><div class="num">0<small>/27</small></div><div class="foot">视频 0/9 · 音频 · 绘本</div></div>
+      </div>
+
+      <div class="cols-2 mt">
+        <div class="card">
+          <h3>每日学习时长 <span>本周 11-30 ~ 12-06</span></h3>
+          <div class="bars">
+            <div class="col"><div class="bar empty" style="height:20%"></div><span class="day">一</span></div>
+            <div class="col"><div class="bar empty" style="height:30%"></div><span class="day">二</span></div>
+            <div class="col"><div class="bar empty" style="height:15%"></div><span class="day">三</span></div>
+            <div class="col"><div class="bar empty" style="height:40%"></div><span class="day">四</span></div>
+            <div class="col"><div class="bar empty" style="height:0%"></div><span class="day">五</span></div>
+            <div class="col"><div class="bar empty" style="height:0%"></div><span class="day">六</span></div>
+            <div class="col"><div class="bar empty" style="height:0%"></div><span class="day">日</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>素材消耗</h3>
+          <table class="table">
+            <thead><tr><th>类型</th><th>已完成 / 总数</th><th>进度</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge b-video">视频</span></td><td>0 / 9</td><td>0%</td></tr>
+              <tr><td><span class="badge b-audio">音频</span></td><td>0 / 9</td><td>0%</td></tr>
+              <tr><td><span class="badge b-doc">绘本</span></td><td>0 / 9</td><td>0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h3>系统调整日志 <span>最近 3 条</span></h3>
+        <table class="table">
+          <thead><tr><th>时间</th><th>规则</th><th>对象</th><th>处理结果</th></tr></thead>
+          <tbody>
+            <tr><td>12-02 22:06</td><td><span class="badge st-defer">L1 容量顺延</span></td><td>绘本 · Word Families</td><td>顺延至 2026-12-04</td></tr>
+            <tr><td>12-02 22:06</td><td><span class="badge st-defer">L1 容量顺延</span></td><td>Yakka Dee S1 E02 · Dog</td><td>顺延至 2026-12-03</td></tr>
+            <tr><td>12-02 22:06</td><td><span class="badge st-defer">L1 容量顺延</span></td><td>Yakka Dee S1 E02 · Dog</td><td>顺延至 2026-12-03</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ 5. 儿童档案 ============ -->
+    <section class="view" id="v-profiles">
+      <div class="cols-2">
+        <div class="card">
+          <h3>档案列表 <span>切换后写入本地并刷新</span></h3>
+          <table class="table">
+            <thead><tr><th>档案</th><th>颜色</th><th>任务数</th><th class="row-actions">操作</th></tr></thead>
+            <tbody>
+              <tr><td><div class="title">可可</div><div class="meta">p-kids · 当前使用</div></td><td><span class="badge b-video">橙</span></td><td>18</td>
+                <td class="row-actions"><button class="btn sm p">改名</button><button class="btn sm danger" data-toast="删除档案需二次确认">删除</button></td></tr>
+              <tr><td><div class="title">弟弟</div><div class="meta">default</div></td><td><span class="badge b-audio">蓝</span></td><td>0</td>
+                <td class="row-actions"><button class="btn sm g">切换</button><button class="btn sm p">改名</button><button class="btn sm danger" data-toast="删除档案需二次确认">删除</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>新建档案</h3>
+          <div class="field"><label>档案名称</label><input placeholder="孩子昵称"></div>
+          <div class="field"><label>标识颜色</label>
+            <div class="chips">
+              <span class="chip on">橙</span><span class="chip">蓝</span><span class="chip">绿</span><span class="chip">粉</span><span class="chip">紫</span>
+            </div>
+          </div>
+          <button class="btn g" data-toast="档案已创建">新建档案</button>
+          <p class="note mt">每个档案独立维护课表、复习进度与学习记录；删除档案会一并清除其进度数据。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. 音箱与播报 ============ -->
+    <section class="view" id="v-speakers">
+      <div class="cols-2">
+        <div class="card">
+          <h3>播放音箱 <span>POST /api/speakers/config</span></h3>
+          <div class="row-line">
+            <div class="info"><b>小爱音箱 Pro</b><span>device_id · 已在播放组</span></div>
+            <span class="badge st-done">在线</span>
+            <button class="btn sm p" data-toast="试听已下发：音量 25">试听</button>
+          </div>
+          <div class="row-line">
+            <div class="info"><b>客厅音箱</b><span>device_id · 未选入播放组</span></div>
+            <span class="badge st-skip">离线</span>
+            <button class="btn sm p" disabled>试听</button>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px">
+            <button class="btn g" data-toast="播放组已保存">保存播放组</button>
+            <button class="btn danger" data-toast="已停止全部音箱">停止全部</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>晨间播报 <span>POST /api/broadcast/config</span></h3>
+          <div class="row-line"><div class="info"><b>启用晨间播报</b><span>定时自动下发今日清单</span></div><div class="switch" id="bcSwitch" onclick="this.classList.toggle('on')"><i></i></div></div>
+          <div class="form-grid">
+            <div class="field"><label>播报时间</label><input type="time" value="07:30"></div>
+            <div class="field"><label>播报档案</label><select><option>可可</option><option>弟弟</option></select></div>
+            <div class="field"><label>播报音箱</label><select><option>小爱音箱 Pro</option></select></div>
+            <div class="field"><label>音量</label><input type="number" value="40" min="0" max="100"></div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn g" data-toast="播报设置已保存">保存设置</button>
+            <button class="btn p" data-toast="已试播一次晨间播报">试播一次</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h3>播放队列 <span>手动添加 / 移除 / 停止</span></h3>
+        <table class="table">
+          <thead><tr><th>曲目 / 任务</th><th>来源</th><th class="row-actions">操作</th></tr></thead>
+          <tbody>
+            <tr><td><div class="title">Yakka Dee S1 E01 · Banana</div><div class="meta">听力 · 精听</div></td><td>手动添加</td><td class="row-actions"><button class="btn sm p" data-toast="已从队列移除">移除</button></td></tr>
+          </tbody>
+        </table>
+        <p class="note mt">队列按顺序下发到所选音箱；完成或移除后自动跳下一项。</p>
+      </div>
+    </section>
+
+    <!-- ============ 7. 系统与服务 ============ -->
+    <section class="view" id="v-system">
+      <div class="grid g-3">
+        <div class="card"><h3>后端服务</h3><div class="row-line"><div class="info"><b>状态</b><span>/api/admin/health</span></div><span class="badge st-done">正常</span></div><p class="note">FastAPI 0.165 · SQLite 本地库</p></div>
+        <div class="card"><h3>数据备份</h3><div class="row-line"><div class="info"><b>本地数据库</b><span>scripts/backup_db.py</span></div><button class="btn sm p" data-toast="已触发数据库备份">备份 DB</button></div><p class="note">导出 SQLite 快照到备份目录。</p></div>
+      </div>
+      <div class="card mt">
+        <h3>维护操作</h3>
+        <div class="row-line"><div class="info"><b>重算今日计划</b><span>仅按规则重算，不改动课表内容 · POST /api/plan/recalculate</span></div><button class="btn p" data-toast="已重算今日计划">重算</button></div>
+        <div class="row-line"><div class="info"><b>刷新媒体封面</b><span>重建视频/音频抽帧与绘本封面缓存</span></div><button class="btn p" data-toast="封面缓存已刷新">刷新封面</button></div>
+        <div class="row-line"><div class="info"><b>清空学习进度</b><span>危险操作：清除当前档案全部打卡与复习记录</span></div><button class="btn danger" data-toast="危险操作需二次确认">清空进度</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var TITLES = {
+    overview:["仪表盘","今日学习概览与服务状态"],
+    plan:["课表管理","导入课表、排期查看与任务调整"],
+    library:["资料库","绘本 / 音频 / 视频媒体管理"],
+    records:["学习记录","周报、掌握度与素材消耗"],
+    profiles:["儿童档案","多档案切换、新建与维护"],
+    speakers:["音箱与播报","播放组、队列与晨间播报"],
+    system:["系统与服务","健康检查、备份与维护"]
+  };
+  var nav = document.getElementById('nav');
+  function activate(id){
+    nav.querySelectorAll('.item').forEach(function(n){n.classList.toggle('on', n.dataset.view===id)});
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on', v.id==='v-'+id)});
+    var t=TITLES[id]; if(t){document.getElementById('pageTitle').textContent=t[0];document.getElementById('pageSub').textContent=t[1];}
+  }
+  nav.addEventListener('click', function(e){
+    var it=e.target.closest('.item'); if(!it)return; activate(it.dataset.view);
+  });
+
+  // 资料库标签页
+  var libSeg=document.getElementById('libSeg');
+  libSeg.addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    libSeg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+    document.querySelectorAll('[data-lib-panel]').forEach(function(p){
+      p.style.display = p.dataset.libPanel===b.dataset.lib ? '' : 'none';
+    });
+  });
+
+  // 皮肤切换：读内核注册列表渲染，一键 switchTo
+  function currentSkin(){return document.documentElement.getAttribute('data-skin')||'storybook';}
+  function renderSkins(){
+    var sw=document.getElementById('skinSwitch'); sw.innerHTML='';
+    (TEMPORIS.list()||[]).forEach(function(s){
+      var b=document.createElement('button'); b.textContent=s.zh||s.name;
+      if(s.id===currentSkin()) b.classList.add('on');
+      b.onclick=function(){TEMPORIS.switchTo(s.id);renderSkins();};
+      sw.appendChild(b);
+    });
+  }
+
+  // toast
+  var toast=document.getElementById('toast'); var tt;
+  document.addEventListener('click', function(e){
+    var t=e.target.closest('[data-toast]'); if(!t)return;
+    toast.textContent=t.dataset.toast; toast.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove('show')},1800);
+  });
+
+  // hash 直链
+  function route(){var h=(location.hash||'#overview').slice(1); if(TITLES[h])activate(h);}
+  window.addEventListener('hashchange',route);
+
+  TEMPORIS.boot();
+  renderSkins();
+  route();
+</script>
+</body>
+</html>
