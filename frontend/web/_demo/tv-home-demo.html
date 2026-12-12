@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temporis TV · 首页 demo</title>
+<style>
+  :root{
+    --bg0:#1A1009; --panel:#4E2C18; --panel2:#5C3620; --panel3:#6B4026;
+    --txt:#FFF6E6; --txt2:#F3D9B8; --txt3:#C9A17A; --txt4:#9C7A57;
+    --orange:#F2921F; --orange-hi:#FFB35C; --gold:#F7C948; --sage:#7FA86A; --coral:#F2685A;
+    --line:rgba(255,231,200,.16); --focus:#FFAB5E; --ink:#1F1410;
+    --f-num:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--txt);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  /* 1920×1080 逻辑画布，JS 按视口等比缩放 */
+  .stage{width:1920px;height:1080px;transform-origin:top left;position:relative;overflow:hidden;
+    background:
+      linear-gradient(180deg,rgba(40,20,10,.30) 0%,rgba(34,18,9,.42) 45%,rgba(26,16,9,.62) 100%),
+      url("../theme/skins/storybook/assets/bg-hills-wide.jpg") center/cover no-repeat,
+      linear-gradient(180deg,#3B2114 0%,#2A170C 55%,#1A1009 100%)}
+
+  /* ============ 左侧竖栏 ============ */
+  .rail{position:absolute;left:0;top:0;bottom:0;width:261px;display:flex;flex-direction:column;
+    padding:40px 24px 32px;border-right:1px solid var(--line);background:rgba(38,21,12,.72);backdrop-filter:blur(18px)}
+  .brand{display:flex;align-items:center;gap:16px;padding:0 12px 32px}
+  .brand .logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(150deg,#FFC173,#E8871A);color:var(--ink);font:800 32px var(--f-num)}
+  .brand b{font-size:28px;font-weight:800;white-space:nowrap}
+  .brand span{display:block;font-size:18px;color:var(--txt3);letter-spacing:.06em;margin-top:2px}
+  .nav{display:flex;flex-direction:column;gap:10px}
+  .nav .item{display:flex;align-items:center;gap:14px;padding:18px 16px;border-radius:20px;
+    font-size:26px;font-weight:700;color:var(--txt3);white-space:nowrap}
+  .nav .item svg{width:32px;height:32px;stroke-width:1.9;flex:0 0 auto}
+  .nav .item.on{background:var(--panel2);color:var(--txt)}
+  .rail-foot{margin-top:auto;padding:22px 12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+  .rail-foot b{font-size:24px;color:var(--txt3);font-weight:600}
+  .rail-foot span{font-size:24px;color:var(--txt2)}
+
+  /* ============ 主内容 ============ */
+  .main{position:absolute;left:261px;top:0;right:0;bottom:0;padding:54px 96px 72px}
+  .head{display:flex;align-items:flex-start;gap:18px;position:relative}
+  .head .hi{font-size:24px;color:var(--txt3);margin-bottom:6px}
+  .head h1{font-size:56px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+  .head .uline{display:block;width:66%;height:10px;margin-top:6px}
+  .head .sub{font-size:24px;color:var(--txt2);margin-top:10px}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:18px}
+  .clock{font:700 32px var(--f-num);font-variant-numeric:tabular-nums}
+  .who{display:flex;align-items:center;gap:12px;padding:10px 22px;border-radius:999px;
+    background:var(--panel2);border:1px solid var(--line);font-size:24px;font-weight:700}
+  .who i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;
+    background:linear-gradient(150deg,#FFC173,#E8871A);color:var(--ink);font-weight:800}
+
+  /* 狐狸 / 太阳装饰 */
+  .hero{position:absolute;right:110px;top:132px;z-index:0;pointer-events:none}
+  .hero .fox{width:300px;filter:drop-shadow(16px 20px 24px rgba(0,0,0,.5))}
+  .hero .sun{position:absolute;right:64px;top:-16px;width:84px;filter:drop-shadow(0 0 16px rgba(247,201,72,.6))}
+  .head-right{position:relative;z-index:2}
+
+  /* 连续天数卡 */
+  .streak-card{position:relative;z-index:1;margin-top:36px;margin-right:340px;background:var(--panel);border:1px solid var(--line);
+    border-radius:24px;padding:28px 32px;display:flex;align-items:center;gap:24px;box-shadow:0 12px 26px rgba(18,8,3,.34)}
+  .flame{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:30px;flex:0 0 auto;
+    background:var(--panel2)}
+  .streak-mid{flex:1;min-width:0}
+  .streak-mid .t{font-size:32px;font-weight:800}
+  .streak-mid .legend{display:flex;gap:28px;margin-top:10px;font-size:24px;color:var(--txt2)}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .legend i.k{width:14px;height:8px;border-radius:3px;display:inline-block}
+  /* 完成环：作为卡片右侧 flex 项，固定尺寸，不压图例 */
+  .ring{flex:0 0 auto;width:128px;height:128px;position:relative}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .rg{fill:none;stroke:rgba(255,255,255,.14);stroke-width:6}
+  .ring .rf{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(247,201,72,.45))}
+  .ring .tx{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+  .ring .tx b{font-size:32px;font-weight:900}
+  .ring .tx small{display:block;font-size:20px;color:var(--txt3);margin-top:2px}
+
+  .sec{display:flex;align-items:baseline;gap:16px;margin:36px 2px 18px}
+  .sec h2{font-size:40px;color:var(--txt)}
+  .sec span{font-size:24px;color:var(--txt3)}
+
+  /* 任务胶囊列表：TV 两列 */
+  .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .pill{display:flex;align-items:center;gap:18px;border-radius:22px;padding:22px 26px;
+    background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 22px rgba(18,8,3,.34),inset 0 1px 0 rgba(255,255,255,.12)}
+  .pill .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:0 0 auto;background:var(--panel2)}
+  .pill .ic img{width:32px;height:32px;object-fit:contain}
+  .pill .tx{flex:1;min-width:0}
+  .pill .tx b{font-size:28px;font-weight:700;display:block}
+  .pill .tx em{font-style:normal;font-size:22px;color:var(--txt3);margin-top:6px;display:block}
+  .pill .chev{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+    background:var(--panel2);color:var(--txt2);font-size:26px}
+  .pill.done .chev{background:rgba(127,168,106,.9);color:#fff}
+  .pill.p-peach{border-left:4px solid var(--orange)}
+  .pill.p-gold{border-left:4px solid var(--gold)}
+  .pill.p-mint{border-left:4px solid var(--sage)}
+  .pill.p-pink{border-left:4px solid var(--coral)}
+
+  /* 键位提示 */
+  .hints{position:absolute;left:261px;bottom:24px;right:0;display:flex;justify-content:center}
+  .hints .bar{display:flex;gap:32px;padding:16px 32px;border-radius:999px;background:var(--panel);
+    border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .hints .hk{display:flex;align-items:center;gap:10px;font-size:24px;color:var(--txt2)}
+  .hints .hk i{font-style:normal;color:var(--focus);font-weight:800}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- 左侧竖栏 -->
+  <aside class="rail">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div><b>Temporis</b><span>LEARN IN RHYTHM</span></div>
+    </div>
+    <nav class="nav">
+      <div class="item on">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>今日学习
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>绘本阅读
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>计划
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>学习记录
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>设置
+      </div>
+    </nav>
+    <div class="rail-foot">
+      <div><b>局域网</b><span>192.168.91.130</span></div>
+      <div><b>后端 / 前端</b><span>v0.4.5</span></div>
+    </div>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main">
+    <div class="head">
+      <div>
+        <div class="hi">Hi，可可 ♥</div>
+        <h1>今天学这 4 项
+          <svg class="uline" viewBox="0 0 240 14" preserveAspectRatio="none"><path d="M4 9c46-5 96-7 150-6 30 .5 58 2 82 4" fill="none" stroke="var(--orange-hi)" stroke-width="5" stroke-linecap="round"/></svg>
+        </h1>
+        <div class="sub">12月3日 周四 · 儿童模式 · 预算 30 分钟</div>
+      </div>
+      <div class="head-right">
+        <div class="clock">09:37</div>
+        <div class="who"><i>可</i>可可</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <img class="fox" src="../theme/skins/storybook/assets/fox.png" alt="">
+      <img class="sun" src="../theme/skins/storybook/assets/sun.png" alt="">
+    </div>
+
+    <!-- 连续天数 + 完成环 -->
+    <div class="streak-card">
+      <div class="flame">🔥</div>
+      <div class="streak-mid">
+        <div class="t">连续 2 天 · 已学 4/30 分钟</div>
+        <div class="legend">
+          <span><i class="k" style="background:var(--gold)"></i>复习 4/9 分</span>
+          <span><i class="k" style="background:var(--orange)"></i>新学 0/21 分</span>
+          <span><i class="k" style="background:var(--sage)"></i>完成 1/4 项</span>
+        </div>
+      </div>
+      <div class="ring">
+        <svg viewBox="0 0 66 66">
+          <circle class="rg" cx="33" cy="33" r="27"/>
+          <circle class="rf" cx="33" cy="33" r="27" stroke-dasharray="170" stroke-dashoffset="114"/>
+        </svg>
+        <div class="tx"><b>33%</b><small>任务</small></div>
+      </div>
+    </div>
+
+    <div class="sec"><h2>今日任务</h2><span>4 项 · 已完成 1</span></div>
+
+    <div class="pills">
+      <div class="pill p-peach done">
+        <div class="ic"><img src="../theme/skins/storybook/assets/ic-phonics.png" alt=""></div>
+        <div class="tx"><b>复习绘本《At The Zoo》</b><em>◷ 4 分钟 · 已完成</em></div>
+        <div class="chev">✓</div>
+      </div>
+      <div class="pill p-gold">
+        <div class="ic"><img src="../theme/skins/storybook/assets/ic-story.png" alt=""></div>
+        <div class="tx"><b>视频 · Colors · Blue</b><em>◷ 5 分钟 · 已看 42%，02:05 继续</em></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="pill p-mint">
+        <div class="ic"><img src="../theme/skins/storybook/assets/ic-numbers.png" alt=""></div>
+        <div class="tx"><b>听力 · 精听 Unit 2</b><em>◷ 8 分钟 · 待学，可推到小爱</em></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="pill p-pink">
+        <div class="ic"><img src="../theme/skins/storybook/assets/ic-phonics.png" alt=""></div>
+        <div class="tx"><b>绘本 · The Cat</b><em>◷ 3 分钟 · 读满 80% 自动完成</em></div>
+        <div class="chev">›</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="hints">
+    <div class="bar">
+      <div class="hk"><i>◀ ▶</i>左右移动</div>
+      <div class="hk"><i>OK</i>打开</div>
+      <div class="hk"><i>▲ ▼</i>上下切换</div>
+      <div class="hk"><i>返回</i>上一步</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fitTv(){
+    var s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    document.getElementById('stage').style.transform = 'scale('+s+')';
+  }
+  fitTv();
+  window.addEventListener('resize', fitTv);
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# 开发/测试依赖（P8：pytest 回归框架）
+# 用法：pip install -r requirements.txt -r requirements-dev.txt
+pytest>=8.0,<10
+httpx>=0.27
+ruff>=0.5
