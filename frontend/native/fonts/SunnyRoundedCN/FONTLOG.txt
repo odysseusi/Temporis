@@ -1,0 +1,31 @@
+FONTLOG — Sunny Rounded CN（暖阳圆体）
+======================================
+
+本次贡献
+--------
+- 日期：2026-12-06
+- 改造者：二创版本
+- 基于底库：Resource Han Rounded CN v0.990（作者 Cyano Hao，基于 Source Han Sans），SIL OFL 1.1
+
+改动内容
+--------
+1. 家族重命名为「Sunny Rounded CN」（中文别名：暖阳圆体），子族 Regular / Bold。
+2. 字符子集化：保留 ASCII 可打印字符、常用标点与符号、GB2312 全部简体汉字及启蒙核心词；
+   由底库 30887 字形精简至 6901 字形。
+3. 复用底库既有字重：Regular 400、Bold 700；未对中文轮廓进行重新绘制或几何变形。
+4. 输出格式：TrueType (.ttf)。
+
+未改动 / 保留
+--------------
+- 全部轮廓字形结构、笔画与圆角沿用底库 Resource Han Rounded CN。
+- 底库原始版权声明保留于字体 nameID 0 与本文件。
+
+授权
+----
+本字体为 Resource Han Rounded CN 的衍生作品，遵循 SIL Open Font License 1.1。
+可嵌入应用、可商用；不得单独售卖字体文件；再分发时须保留本许可与版权声明。
+许可全文见 OFL.txt。
+
+底库原始版权
+------------
+Copyright © 2018—2019 Cyano Hao. Portions © 2014, 2015, 2018 Adobe (http://www.adobe.com/).

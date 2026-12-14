@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  P10：网络安全配置显式化。
+  Temporis 是家庭内网应用：后端与音箱拉流均为 HTTP，服务地址由用户在设置页
+  填写（任意内网 IP，Android 的 domain 不支持 CIDR 网段），因此全局保留明文，
+  否则用户填的地址会被系统拒绝连接。
+  若部署在固定域名 / 固定 IP 环境，可改为 base-config cleartextTrafficPermitted="false"
+  并在 domain-config 中逐条列出允许的后端地址与 10.0.2.2（模拟器）。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
