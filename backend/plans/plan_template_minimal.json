@@ -1,0 +1,30 @@
+{
+  "plan_id": "kids-en-pilot",
+  "plan_version": 99,
+  "profile_id": "p-kids",
+  "start_date": "2027-01-04",
+  "end_date": "2027-01-04",
+  "daily_budget_min": 30,
+  "days": [
+    {
+      "date": "2027-01-04",
+      "tasks": [
+        {
+          "id": "v99-0104-a01",
+          "kind": "audio",
+          "title": "Yakka Dee 音频 E01 · A",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/cartoon/01 Yakka Dee S1-6-Spec-ABC/Yakka.Dee.Audio/Learn ABC/Yakka.Dee.Spec.E01.A.mp3",
+          "duration_min": 3
+        },
+        {
+          "id": "v99-0104-d01",
+          "kind": "document",
+          "title": "海尼曼 GK · Eggs",
+          "resource_ref": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/08 Eggs.pdf",
+          "duration_min": 4,
+          "meta": { "book_path": "/vol00/HGST HTS541010A9E680/kids/books/海尼曼GK-G2高清/08 Eggs.pdf" }
+        }
+      ]
+    }
+  ]
+}
