@@ -1,0 +1,20 @@
+--- a/xiaomusic/static/tailwind/api.js
++++ b/xiaomusic/static/tailwind/api.js
+@@ -1,9 +1,14 @@
+ // API 基础配置
+ const API = {
+-    // 获取音乐列表
++    // 获取音乐列表（缓存请求，避免首页多处重复拉取大列表）
++    _musicListPromise: null,
+     async getMusicList() {
+-        const response = await fetch('/musiclist');
+-        return response.json();
++        if (!API._musicListPromise) {
++            API._musicListPromise = fetch('/musiclist')
++                .then(r => r.json())
++                .catch(e => { API._musicListPromise = null; throw e; });
++        }
++        return API._musicListPromise;
+     },
+ 
+     // 获取多个音乐信息

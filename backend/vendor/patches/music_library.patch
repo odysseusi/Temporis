@@ -1,0 +1,16 @@
+--- a/xiaomusic/music_library.py
++++ b/xiaomusic/music_library.py
+@@ -1036,7 +1036,12 @@
+         return tag_cache
+ 
+     def try_save_tag_cache(self):
+-        """保存标签缓存"""
++        """保存标签缓存（节流：最多每 10 秒一次，避免大曲库逐首写盘）"""
++        import time
++        now = time.monotonic()
++        if getattr(self, "_last_tag_cache_save", 0) and now - self._last_tag_cache_save < 10:
++            return
++        self._last_tag_cache_save = now
+         filename = self.config.tag_cache_path
+         if filename is not None:
+             with open(filename, "w", encoding="utf-8") as f:

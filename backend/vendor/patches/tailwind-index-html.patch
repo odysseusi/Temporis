@@ -1,0 +1,45 @@
+--- a/xiaomusic/static/tailwind/index.html
++++ b/xiaomusic/static/tailwind/index.html
+@@ -663,13 +663,14 @@
+ 
+                         const normalizedSongs = songNames.map(normalizeSongItem);
+ 
+-                        // 使用 getMusicInfos 批量获取歌曲信息
++                        // 使用 getMusicInfos 批量获取歌曲信息；用 Map 避免逐首 find 造成 O(n²) 卡顿
+                         const songsInfo = await API.getMusicInfos(normalizedSongs.map(song => song.name));
++                        const infoMap = new Map(songsInfo.map(s => [s.name, s]));
+ 
+                         // 更新歌曲信息
+                         songs.value = normalizedSongs.map(song => {
+                             const songName = song.name;
+-                            const info = songsInfo.find(s => s.name === songName);
++                            const info = infoMap.get(songName);
+                             if (!info) {
+                                 console.error(`No info found for song ${songName}`);
+                                 return {
+@@ -1188,9 +1189,11 @@
+                             { id: 4, name: '下载', count: data['下载']?.length || 0, active: false }
+                         ];
+ 
+-                        // 设置歌曲列表数据，不再单独获取每首歌的信息
++                        // 限制首屏渲染数量，避免 1.9 万首歌把浏览器卡死；完整曲库请用搜索框
+                         const allSongs = data['所有歌曲'] || [];
+-                        songs.value = allSongs.map(songName => ({
++                        const MAX_SONGS = 800;
++                        const shownSongs = allSongs.length > MAX_SONGS ? allSongs.slice(0, MAX_SONGS) : allSongs;
++                        songs.value = shownSongs.map(songName => ({
+                             id: songName,
+                             title: songName,
+                             artist: '未知歌手',
+@@ -1200,6 +1203,11 @@
+                             url: '',
+                             isLoading: false
+                         }));
++                        if (typeof listTruncated !== 'undefined') {
++                            listTruncated.value = allSongs.length > MAX_SONGS
++                                ? `列表共 ${allSongs.length} 首，仅显示前 ${MAX_SONGS} 首；找其他歌曲请用顶部搜索框`
++                                : '';
++                        }
+ 
+                         // 如果没有当前播放的歌曲，设置第一首歌为当前歌曲
+                         if (songs.value.length > 0 && !currentSong.value) {

@@ -1,0 +1,64 @@
+--- a/xiaomusic/static/default/md.js
++++ b/xiaomusic/static/default/md.js
+@@ -54,20 +54,40 @@
+   // 设置忙碌状态，告知读屏软件正在加载
+   $select.attr("aria-busy", "true");
+ 
+-  // 构建所有 option 的 HTML 字符串
+-  const optionsHtml = options
+-    .map((opt) => {
+-      const isSelected = opt.value === selectedValue;
+-      const selectedAttr = isSelected ? " selected" : "";
+-      // 转义 HTML 特殊字符
+-      const escapedText = $("<div>").text(opt.text).html();
+-      const escapedValue = $("<div>").text(opt.value).html();
+-      return `<option value="${escapedValue}"${selectedAttr}>${escapedText}</option>`;
+-    })
+-    .join("");
++  // 安全阀：超长列表只渲染前 MAX 项 + 当前选中项，避免浏览器卡死
++  const MAX_OPTIONS = 800;
++  let renderOptions = options;
++  let truncated = 0;
++  if (options.length > MAX_OPTIONS) {
++    truncated = options.length - MAX_OPTIONS;
++    renderOptions = options.slice(0, MAX_OPTIONS);
++    if (selectedValue != null) {
++      const sel = options.find((o) => o.value === selectedValue);
++      if (sel && !renderOptions.some((o) => o.value === selectedValue)) {
++        renderOptions[renderOptions.length - 1] = sel;
++      }
++    }
++  }
++
++  // 用原生字符转义替代逐项 DOM 创建，避免数万次临时对象
++  const escHtml = (s) =>
++    String(s).replace(/[&<>"']/g, (c) => ({
++      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
++    })[c]);
++  const parts = new Array(renderOptions.length);
++  for (let i = 0; i < renderOptions.length; i++) {
++    const opt = renderOptions[i];
++    const selectedAttr = opt.value === selectedValue ? " selected" : "";
++    parts[i] = `<option value="${escHtml(opt.value)}"${selectedAttr}>${escHtml(opt.text)}</option>`;
++  }
++  if (truncated > 0) {
++    parts.unshift(
++      `<option value="" disabled>列表共 ${options.length} 首，仅显示前 ${MAX_OPTIONS} 首，请用搜索框找歌</option>`,
++    );
++  }
+ 
+   // 一次性设置所有选项
+-  $select.html(optionsHtml);
++  $select.html(parts.join(""));
+ 
+   // 恢复状态
+   $select.attr("aria-busy", "false");
+@@ -958,7 +978,7 @@
+ function _refresh_music_list(callback) {
+   $("#music_list").empty();
+   $.get("/musiclist", function (data, status) {
+-    console.log(data, status);
++    console.log("musiclist loaded, playlists:", Object.keys(data || {}).length, status);
+     favoritelist = Array.isArray(data["收藏"]) ? data["收藏"] : [];
+ 
+     // 收集所有播放列表选项
