@@ -1,0 +1,49 @@
+services:
+  mvp-backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: mvp-backend:v0.5.0
+    container_name: mvp-backend
+    restart: unless-stopped
+    ports:
+      - "8899:8899"    # 学习系统后端 + 管理台
+    volumes:
+      # 主程序数据（SQLite 学习库、token、备份）
+      - ./data:/app/data
+      # xiaomusic 配置（账号登录态）与空音乐目录；媒体仍走 /vol00 只读挂载
+      - ./xiaomusic-conf:/app/conf
+      - ./xiaomusic-music:/app/music
+      # 飞牛外接存储（/dev/sdb1）的 kids 目录由 NAS 导出为 NFS，PVE 挂在 /mnt/fnos-ext，
+      # 再映射成代码默认媒体根 /vol00/HGST HTS541010A9E680/kids。
+      - /mnt/fnos-ext:/vol00/HGST HTS541010A9E680/kids:ro
+    environment:
+      TZ: Asia/Shanghai
+      # ---- 四类媒体路径：以后换目录只改这里，不用改代码 ----
+      MEDIA_ROOT: /vol00/HGST HTS541010A9E680/kids
+      VIDEO_ROOTS: /vol00/HGST HTS541010A9E680/kids/1.0 Video
+      AUDIO_ROOTS: /vol00/HGST HTS541010A9E680/kids/2.0 Audio
+      BOOK_ROOTS: /vol00/HGST HTS541010A9E680/kids/3.0 Book
+      EXTRA_VIDEO_ROOTS: /vol00/HGST HTS541010A9E680/kids/1.0 Video,/vol00/HGST HTS541010A9E680/kids/4.0 Movie
+      # ---- xiaomusic（同容器内 127.0.0.1，不暴露宿主端口）----
+      # 账号口令/设备标识只从 .env 注入，未配置时音箱探测会明确报错。
+      XIAOMUSIC_DISABLE: ${XIAOMUSIC_DISABLE:-0}
+      XIAOMUSIC_BASE: http://127.0.0.1:58091
+      XIAOMUSIC_PORT: 58091
+      XIAOMUSIC_DISABLE_HTTPAUTH: 1
+      XIAOMUSIC_ACCOUNT: ${XIAOMUSIC_ACCOUNT:-}
+      XIAOMUSIC_PASSWORD: ${XIAOMUSIC_PASSWORD:-}
+      XIAOMUSIC_COOKIE: ${XIAOMUSIC_COOKIE:-}
+      XIAOMUSIC_MI_DID: ${XIAOMUSIC_MI_DID:-}
+      XIAOMUSIC_DEVICE_ID: ${XIAOMUSIC_DEVICE_ID:-}
+      XIAOMUSIC_CONF_DIR: /app/conf
+      XIAOMUSIC_MUSIC_DIR: /app/music
+      XIAOMUSIC_STOP_SETTLE_SEC: 0.5
+    labels:
+      - "com.docker.compose.project=mvp-backend"
+      - "com.docker.compose.service=mvp-backend"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
