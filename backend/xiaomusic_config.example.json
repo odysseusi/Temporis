@@ -1,0 +1,21 @@
+{
+  "account": "",
+  "password": "",
+  "cookie": "",
+  "mi_did": "",
+  "music_path": "/app/music",
+  "temp_path": "/app/music/tmp",
+  "download_path": "/app/music/download",
+  "cache_dir": "/app/music/cache",
+  "conf_path": "/app/conf",
+  "hostname": "http://127.0.0.1",
+  "port": 58091,
+  "public_port": 8899,
+  "disable_httpauth": true,
+  "httpauth_username": "",
+  "httpauth_password": "",
+  "enable_analytics": false,
+  "enable_file_watch": false,
+  "disable_download": true,
+  "verbose": false
+}

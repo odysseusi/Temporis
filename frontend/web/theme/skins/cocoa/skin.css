@@ -1,0 +1,244 @@
+/* ============================================================
+   SKIN · cocoa
+   「可可糖彩」皮肤包：奶油底 + 橙/粉/靛紫糖彩渐变，白色大圆角卡。
+   与手机端、TV 端 Skins.COCOA 同款配色；浅底，靠描边与柔和阴影拉层次。
+   ============================================================ */
+
+html[data-skin="cocoa"]{
+  /* ---------- 画布 ---------- */
+  --bg-0:#FBF3EE; --bg-1:#FFF8F2; --bg-2:#FFFFFF; --bg-3:#F7E9DE;
+  --panel:#FFFFFF; --panel-2:#FFF8F2; --panel-3:#F7E9DE;
+
+  /* ---------- 文字 ---------- */
+  --txt:#2E2420; --txt-2:#6B5A52; --txt-3:#8C7B72; --txt-4:#B5A39A;
+  --txt-on-accent:#FFFFFF;
+  --title-fg:#2E2420;
+  --ink:#2E2420;
+  --ink-2:#8C7B72;
+  --ink-dim:46,36,32;
+  --card-fg:#2E2420;
+  --cream-bg:#FBF0E8;
+  --on-accent-btn:#FFFFFF;
+
+  /* ---------- 主色（糖橙主色，粉/靛紫/暖金点缀） ---------- */
+  --orange:#FF7A59; --orange-hi:#FF9A7A; --orange-lo:#E8623F;
+  --coral:#D96AA5;  --coral-hi:#E483B9;  --coral-lo:#B85189;
+  --gold:#FFB35C;   --gold-hi:#FFC98A;   --gold-lo:#E59438;
+  --sage:#6B63C9;   --sage-lo:#5650A6;
+  --sky:#6B63C9;    --sky-lo:#5650A6;
+  --rose:#D96AA5;
+
+  /* ---------- 渐变（糖彩：饱和亮端 → 深端） ---------- */
+  --g-orange:linear-gradient(180deg,#FF9A7A 0%,#FF7A59 55%,#E8623F 100%);
+  --g-coral:linear-gradient(180deg,#E483B9 0%,#D96AA5 60%,#B85189 100%);
+  --g-gold:linear-gradient(180deg,#FFC98A 0%,#FFB35C 55%,#E59438 100%);
+  --g-sage:linear-gradient(180deg,#867EDE 0%,#6B63C9 60%,#5650A6 100%);
+  --g-sky:linear-gradient(180deg,#867EDE 0%,#6B63C9 60%,#5650A6 100%);
+  --g-cream:linear-gradient(180deg,#FFFFFF 0%,#FFF8F2 100%);
+  --g-cream-deep:linear-gradient(180deg,#FFFFFF 0%,#FFF6EE 100%);
+  --g-cream-book:linear-gradient(180deg,#FFFFFF 0%,#FFF8F2 100%);
+  --g-panel:linear-gradient(180deg,#FFFFFF 0%,#FFFBF7 100%);
+  --g-panel-hi:linear-gradient(180deg,#FFFFFF 0%,#FBEEE6 100%);
+  --g-tabbar:linear-gradient(180deg, rgba(255,255,255,.97), rgba(251,243,238,.97));
+  --g-page:
+    radial-gradient(110% 58% at 82% 0%, rgba(255,154,122,.20) 0%, transparent 60%),
+    radial-gradient(90% 46% at 10% 6%, rgba(217,106,165,.14) 0%, transparent 62%),
+    linear-gradient(180deg,#FFF8F2 0%,#FBF3EE 50%,#F7E9DE 100%);
+
+  /* 三色课程卡：橙 / 金 / 紫，饱和糖彩 + 白字 */
+  --g-lesson-a:linear-gradient(180deg,#FF9A7A 0%,#FF7A59 60%,#E8623F 100%);
+  --g-lesson-b:linear-gradient(180deg,#FFC98A 0%,#FFB35C 60%,#E59438 100%);
+  --g-lesson-c:linear-gradient(180deg,#867EDE 0%,#6B63C9 60%,#5650A6 100%);
+
+  /* 主按钮：糖橙 → 深橙 */
+  --g-cta:linear-gradient(180deg,#FF9A7A 0%,#FF7A59 48%,#E8623F 100%);
+  --g-cta-big:linear-gradient(180deg,#FFA888 0%,#FF7A59 60%,#E8623F 100%);
+  --cta-drop:#C9502F;
+
+  /* 奖励面板 */
+  --g-reward:linear-gradient(180deg,#FFE0CB 0%,#FFC6A4 100%);
+  --reward-border:rgba(232,98,63,.28);
+  --reward-fg:#A63F1E;
+
+  /* 覆盖层：浅色皮肤用「提亮」而非压暗 */
+  --g-veil:
+    radial-gradient(90% 50% at 72% 0%, rgba(255,255,255,.55) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(255,248,242,.42) 0%, rgba(251,243,238,.72) 46%,
+                    rgba(247,233,222,.90) 70%, #F7E9DE 100%);
+  --g-veil-plain:
+    radial-gradient(90% 50% at 20% 0%, rgba(255,122,89,.14) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(255,248,242,.55) 0%, rgba(247,233,222,.92) 60%,
+                    #F7E9DE 100%);
+  --bg-filter:brightness(1.02) saturate(.88) sepia(.04);
+  --bg-filter-plain:brightness(1.06) saturate(.40) opacity(.20);
+
+  /* ---------- 线 / 高光 / 阴影：白色大圆角卡 + 柔和阴影 ---------- */
+  --line:rgba(46,36,32,.10);
+  --line-strong:rgba(46,36,32,.18);
+  --line-dark:rgba(46,36,32,.20);
+  --hi:inset 0 1px 0 rgba(255,255,255,.95);
+  --hi-soft:inset 0 1px 0 rgba(255,255,255,.75);
+  --hi-bottom:inset 0 -2px 0 rgba(46,36,32,.04);
+  --sh-1:0 1px 2px rgba(120,70,50,.07), 0 3px 8px rgba(120,70,50,.06);
+  --sh-2:0 2px 4px rgba(120,70,50,.08), 0 8px 18px rgba(120,70,50,.09);
+  --sh-3:0 3px 8px rgba(120,70,50,.09), 0 16px 32px rgba(120,70,50,.12);
+  --sh-inset:inset 0 2px 6px rgba(120,70,50,.10);
+
+  /* ---------- RGB 三元组 ---------- */
+  --rgb-shade:46,36,32;
+  --rgb-deep:46,36,32;
+  --rgb-black:30,22,18;
+  --rgb-cream:255,255,255;
+  --rgb-white:255,255,255;
+  --rgb-orange:255,122,89;
+  --rgb-gold:255,179,92;
+  --rgb-brown:160,110,90;
+  --rgb-wood:220,190,170;
+  --rgb-wood2:235,210,195;
+  --rgb-cta:232,98,63;
+  --rgb-coral-deep:184,81,137;
+  --rgb-orange-deep:201,80,47;
+  --rgb-gold-deep:229,148,56;
+  --rgb-sage-hi:134,126,222;
+  --rgb-sky:107,99,201;
+
+  /* ---------- 结构数值：白色大圆角 + 胶囊按钮 ---------- */
+  --r-xs:10px; --r-sm:14px; --r-md:18px; --r-lg:26px; --r-xl:34px; --r-pill:999px;
+  --card-r-lg:26px; --cream-r:30px;
+  --btn-h:62px; --btn-r:999px;
+  --tab-h:76px;
+  --gutter:20px;
+  --thick:1px;
+  --drop-1:2px; --drop-2:4px; --drop-3:6px;
+
+  /* ---------- 字体（圆润同族） ---------- */
+  --f-display:"Baloo 2","Nunito","Segoe UI Variable Display","Segoe UI",
+              system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --f-ui:"Nunito","Segoe UI",system-ui,-apple-system,
+         "PingFang SC","Microsoft YaHei",sans-serif;
+  --f-num:"Baloo 2","Nunito","SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+  --fs-display:42px; --fs-h1:34px; --fs-h2:24px; --fs-h3:19px;
+  --fs-body:16px; --fs-sm:14px; --fs-xs:12px; --fs-micro:10.5px;
+
+  --bar-track:rgba(46,36,32,.12);
+  --hairline:rgba(46,36,32,.14);
+  --switch-knob:#FFFFFF;
+  --safe-top:0px;
+
+  --img-bg:url("assets/bg-cocoa.jpg");
+}
+
+html[data-skin="cocoa"]{ --bg-filter-dim:brightness(1.0) saturate(.82); }
+
+/* 浅底：plain 屏不铺照片，避免顶部亮部形成横带 */
+html[data-skin="cocoa"] .screen-in.plain .sb-bg{ display:none; }
+html[data-skin="cocoa"] .sb-bg{ background-position:center 60%; }
+
+/* 白卡在奶油底上靠描边 + 柔和投影拉层次 */
+html[data-skin="cocoa"] .me-list,
+html[data-skin="cocoa"] .me-id,
+html[data-skin="cocoa"] .pg-card,
+html[data-skin="cocoa"] .sb-trophy,
+html[data-skin="cocoa"] .sb-tabbar,
+html[data-skin="cocoa"] .sb-streak,
+html[data-skin="cocoa"] .sb-word,
+html[data-skin="cocoa"] .pw{
+  box-shadow:0 1px 2px rgba(120,70,50,.06), 0 5px 16px rgba(120,70,50,.07);
+}
+html[data-skin="cocoa"] .me-id{
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255,154,122,.16) 0%, transparent 58%),
+    #FFFFFF;
+}
+html[data-skin="cocoa"] .me-list{ background:#FFFCF9; }
+html[data-skin="cocoa"] .me-sec{
+  font-size:11.5px; line-height:1.4; letter-spacing:.16em; font-weight:800;
+  color:#B5A39A; min-height:24px; display:flex; align-items:flex-end;
+  margin:22px 18px 9px; padding-bottom:6px;
+}
+html[data-skin="cocoa"] .me-id,
+html[data-skin="cocoa"] .me-list,
+html[data-skin="cocoa"] .pg-card,
+html[data-skin="cocoa"] .sb-streak,
+html[data-skin="cocoa"] .sb-trophy{
+  border:1px solid rgba(46,36,32,.05);
+}
+html[data-skin="cocoa"] .me-id{ padding:13px 15px; }
+html[data-skin="cocoa"] .sb-trophy{ padding:16px 18px; }
+html[data-skin="cocoa"] .pg-card{ margin-bottom:10px; }
+html[data-skin="cocoa"] .rd-ctrl{ padding-bottom:6px; }
+
+/* 白卡奶油大卡：描边 + 投影把层次拉回来 */
+html[data-skin="cocoa"] .cream,
+html[data-skin="cocoa"] .rd-book{
+  border:1.5px solid rgba(46,36,32,.08);
+  box-shadow:0 2px 0 rgba(120,70,50,.05), 0 14px 30px rgba(120,70,50,.10);
+}
+html[data-skin="cocoa"] .rd-book .line{ padding:10px 16px 12px; }
+
+/* ============================================================
+   真机 App（app.css）兼容别名（浅色糖彩版）
+   ============================================================ */
+html[data-skin="cocoa"]{
+  --a-violet:#FF7A59; --a-violet-hi:#E8623F;
+  --a-violet-soft:#FFE6D5; --a-violet-ink:#C9502F;
+  --a-amber:#D98F32;  --a-amber-soft:#FFF0D8;
+  --a-blue:#5650A6;   --a-blue-soft:#E9E7F8;
+  --a-green:#6B63C9;  --a-green-soft:#ECEAF9;
+  --a-rose:#D96AA5;   --a-rose-soft:#FBE6F1;
+  --a-line2:rgba(46,36,32,.06);
+  --a-switch-knob:#FFFFFF;
+  --a-sh:0 8px 24px rgba(120,70,50,.12);
+  --a-shl:0 1px 3px rgba(120,70,50,.08);
+}
+html[data-skin="cocoa"]{
+  --a-veil:linear-gradient(180deg, rgba(255,248,242,.92) 0%, rgba(253,244,236,.80) 16%, rgba(251,243,238,.60) 33%, rgba(249,240,232,.74) 56%, rgba(247,233,222,.94) 86%, rgba(243,227,216,.98) 100%);
+}
+
+/* 今日页胶囊卡：糖彩饱和渐变 + 白字（对齐手机端 TaskTones） */
+html[data-skin="cocoa"]{
+  --pill-video:#FF7A59;   /* 新学：糖橙 */
+  --pill-review:#FFB35C;  /* 复习：暖金 */
+  --pill-audio:#6B63C9;   /* 音频：靛紫 */
+  --pill-doc:#D96AA5;     /* 绘本：粉 */
+}
+html[data-skin="cocoa"] #items .task.pill h3{ color:#FFFFFF; }
+html[data-skin="cocoa"] #items .task.pill p{ color:rgba(255,255,255,.88); }
+html[data-skin="cocoa"] #items .task.pill .tag{ background:rgba(255,255,255,.20); color:#FFFFFF; }
+html[data-skin="cocoa"] #items .task.pill .tag.d{ background:rgba(255,255,255,.14); }
+html[data-skin="cocoa"] #items .task.pill .dur{ color:rgba(255,255,255,.80); }
+html[data-skin="cocoa"] #items .task.pill .mini{ background:rgba(255,255,255,.20); }
+html[data-skin="cocoa"] #items .task.pill .mini i{ background:rgba(255,255,255,.85); }
+html[data-skin="cocoa"] #items .task.pill .btn{ background:rgba(255,255,255,.16); color:#FFFFFF; }
+html[data-skin="cocoa"] #items .task.pill .btn.p{ background:#FFFFFF; color:#C9502F; }
+html[data-skin="cocoa"] #items .task.pill .btn.w{ background:rgba(255,255,255,.16); color:#FFFFFF; }
+html[data-skin="cocoa"] #items .task.pill .btn.d{ background:rgba(255,255,255,.14); color:#FFFFFF; }
+html[data-skin="cocoa"] #items .task.pill .btn.g{ background:rgba(255,255,255,.12); color:rgba(255,255,255,.90); }
+html[data-skin="cocoa"] #items .task.pill .pill-go{ background:rgba(255,255,255,.72); color:#C9502F; }
+html[data-skin="cocoa"] #items .task.pill-done .btn.p{ background:var(--g-cta); color:#FFFFFF; }
+
+/* ============================================================
+   管理后台（admin）专用 token · 可可糖彩浅色版
+   结构层只引用 --ad-*，换肤只改本段。
+   ============================================================ */
+html[data-skin="cocoa"]{
+  /* 背景：TV 端同款横版壁纸 + 奶油提亮遮罩 */
+  --ad-bg:radial-gradient(120% 60% at 80% 0%,rgba(255,154,122,.10) 0%,transparent 60%),linear-gradient(180deg,#FFF8F2 0%,#F7E9DE 100%);
+  --ad-wallpaper:url("/theme/skins/cocoa/assets/bg-tv.jpg");
+  --ad-topbar-bg:rgba(255,252,248,.90);
+  --ad-veil:linear-gradient(180deg,rgba(255,248,242,.26) 0%,rgba(247,233,222,.38) 100%);
+  --ad-side:rgba(255,255,255,.88);
+  --ad-side-2:rgba(255,248,242,.90);
+  --ad-side-ink:#2E2420;
+  --ad-side-ink-2:#8C7B72;
+  --ad-card:rgba(255,255,255,.84);
+  --ad-card-2:rgba(255,248,242,.88);
+  --ad-card-3:rgba(247,233,222,.90);
+  --ad-ink:#2E2420;
+  --ad-ink-2:#6B5A52;
+  --ad-ink-3:#8C7B72;
+  --ad-line:rgba(46,36,32,.10);
+  --ad-line-soft:rgba(46,36,32,.06);
+  --ad-on-cta:#FFFFFF;
+  --ad-shadow:0 2px 6px rgba(120,70,50,.08),0 10px 24px rgba(120,70,50,.10);
+}
