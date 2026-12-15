@@ -1,0 +1,14 @@
+[package]
+name = "temporis-rust-core"
+version = "0.1.0"
+edition = "2021"
+
+# 绞杀式迁移的 Rust 内核（阶段 2+）。逐步接管 Python 的只读业务路由。
+# 契约以 contracts/openapi.json 为准，行为以 Python 路由 + pytest 为基准。
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["full"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

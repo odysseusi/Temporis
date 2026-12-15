@@ -1,0 +1,744 @@
+{
+  "meta": {
+    "name": "temporis-rust-canary-replay",
+    "version": 1,
+    "note": "固定脱敏语料：种子 SQL + 请求序列。随机档案 ID(p-xxxxxxxx) 与时间戳由 replay_diff.py 归一化，不依赖真实用户数据。占位符 {{TODAY}}/{{TOMORROW}} 在运行时替换为当天日期。"
+  },
+  "seed_sql": [
+    "INSERT OR REPLACE INTO profiles (id,name,color) VALUES ('p-kids','可可','violet')",
+    "INSERT OR REPLACE INTO profiles (id,name,color) VALUES ('p-amy','艾米','orange')",
+    "INSERT OR REPLACE INTO profiles (id,name,color) VALUES ('p-third','小三','cyan')",
+    "INSERT INTO users (id,username,username_key,password_hash,role,profile_id,created_at) VALUES (1,'admin','admin','x','admin',NULL,'2026-01-01 00:00:00')",
+    "INSERT INTO users (id,username,username_key,password_hash,role,profile_id,created_at) VALUES (2,'bob','bob','x','client','p-kids','2026-01-02 00:00:00')",
+    "INSERT INTO users (id,username,username_key,password_hash,role,profile_id,created_at) VALUES (3,'amy','amy','x','client',NULL,'2026-01-03 00:00:00')",
+    "INSERT OR REPLACE INTO app_settings (key,value) VALUES ('review_pool_min','42')",
+    "INSERT INTO plans (plan_id,version,profile_id,start_date,end_date,daily_budget_min,max_budget_min,buffer_days,rest_dates,raw_json) VALUES ('plan-demo',1,'p-kids','{{TODAY}}','{{TOMORROW}}',40,60,1,'[]','{}')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (1,'plan-demo',1,'p-kids','t1','{{TODAY}}','video','测试视频',10,'[]','{}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (2,'plan-demo',1,'p-kids','t2','{{TODAY}}','audio','测试音频',10,'[]','{}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (3,'plan-demo',1,'p-kids','t3','{{TOMORROW}}','document','测试绘本',10,'[]','{}','pending')",
+    "INSERT INTO reviews (id,plan_id,profile_id,source_task_id,due_date,interval_days,interval_index,duration_min,status,history,remember_cnt,fuzzy_cnt,forgot_cnt,word_key) VALUES (1,'plan-demo','p-kids',1,'{{TODAY}}',7,3,3,'pending','[]',0,0,0,'')",
+    "INSERT INTO reviews (id,plan_id,profile_id,source_task_id,due_date,interval_days,interval_index,duration_min,status,history,remember_cnt,fuzzy_cnt,forgot_cnt,word_key) VALUES (2,'plan-demo','p-kids',2,'{{TODAY}}',30,5,5,'pending','[{\"date\": \"2026-01-01\", \"result\": \"ok\"}]',1,0,0,'保留词')",
+    "INSERT INTO word_mastery (id,profile_id,word_key,word,tier,status,known_at,review_count,next_due_at,last_review_at,source_task_id) VALUES (1,'p-kids','固化词A','固化词A','T1','known','{{TODAY}}',2,'{{TOMORROW}}','{{TODAY}}',1)",
+    "INSERT INTO word_mastery (id,profile_id,word_key,word,tier,status,known_at,review_count,next_due_at,last_review_at,source_task_id) VALUES (2,'p-kids','固化词B','固化词B','T2','known','{{TODAY}}',1,'{{TOMORROW}}','{{TODAY}}',2)",
+    "INSERT INTO playback_progress (id,profile_id,task_id,position_sec,duration_sec,effective_sec,playback_rate) VALUES (1,'p-kids',3,50,100,90,1.0)",
+    "INSERT INTO document_progress (id,profile_id,task_id,page,total_pages,max_page,effective_pages,page_ms) VALUES (1,'p-kids',3,1,10,1,10,'{}')",
+    "INSERT INTO word_mastery (id,profile_id,word_key,word,tier,status,known_at,review_count,next_due_at,last_review_at,source_task_id) VALUES (3,'p-kids','banana','banana','T1','known','{{TODAY}}',0,'{{TOMORROW}}','{{TODAY}}',10)",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (10,'plan-demo',1,'p-kids','t10','{{TODAY}}','video','词包任务',10,'[]','{\"words\":[\"banana·T1\",\"apple·T2\",\"apple·T2\"],\"review_words\":[\"梨·T3\"]}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (11,'plan-demo',1,'p-kids','t11','{{TODAY}}','video','演示任务',10,'[]','{\"demo\": true}','pending')",
+    "INSERT INTO reviews (id,plan_id,profile_id,source_task_id,due_date,interval_days,interval_index,duration_min,status,history,remember_cnt,fuzzy_cnt,forgot_cnt,word_key) VALUES (10,'plan-demo','p-kids',10,'{{TODAY}}',1,0,3,'pending','[]',0,0,0,'反馈词')",
+    "INSERT INTO reviews (id,plan_id,profile_id,source_task_id,due_date,interval_days,interval_index,duration_min,status,history,remember_cnt,fuzzy_cnt,forgot_cnt,word_key) VALUES (11,'plan-demo','p-kids',10,'{{TODAY}}',7,3,3,'done','[]',0,0,0,'')",
+    "INSERT INTO reviews (id,plan_id,profile_id,source_task_id,due_date,interval_days,interval_index,duration_min,status,history,remember_cnt,fuzzy_cnt,forgot_cnt,word_key) VALUES (12,'plan-demo','p-kids',10,'{{TODAY}}',1,0,3,'pending','[{\"date\": \"{{TODAY}}\", \"result\": \"remember\"}]',0,0,0,'')",
+    "INSERT OR REPLACE INTO profiles (id,name,color) VALUES ('p-flow','流程测试','teal')",
+    "INSERT INTO plans (plan_id,version,profile_id,start_date,end_date,daily_budget_min,max_budget_min,buffer_days,rest_dates,raw_json,created_at) VALUES ('plan-flow',1,'p-flow','{{TODAY}}','{{TOMORROW}}',10,20,2,'[\"{{DAY3}}\"]','{}','2026-01-01 00:00:00')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (20,'plan-flow',1,'p-flow','f20','{{TODAY}}','video','容量任务',6,'[]','{}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (21,'plan-flow',1,'p-flow','f21','{{TODAY}}','video','依赖任务',6,'[\"f20\"]','{}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (22,'plan-flow',1,'p-flow','f22','{{TODAY}}','video','演示',6,'[]','{\"demo\": true}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (23,'plan-flow',1,'p-flow','f23','{{TODAY}}','video','跳过词包',6,'[]','{\"words\":[\"skip词A·T1\",\"skip词B·T2\"]}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (24,'plan-flow',1,'p-flow','f24','{{TODAY}}','video','显式顺延',6,'[]','{}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (30,'plan-flow',1,'p-flow','f30','{{TODAY}}','video','视频任务',10,'[]','{}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (31,'plan-flow',1,'p-flow','f31','{{TODAY}}','audio','听力任务',10,'[]','{\"listen_video_task\": 30}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (32,'plan-flow',1,'p-flow','f32','{{TODAY}}','audio','音频任务',10,'[]','{}','pending')",
+    "INSERT INTO tasks (id,plan_id,version,profile_id,task_key,task_date,kind,title,duration_min,depends_on,meta,status) VALUES (25,'plan-flow',1,'p-flow','f25','{{YESTERDAY}}','video','逾期任务',6,'[]','{}','pending')",
+    "INSERT INTO reviews (id,plan_id,profile_id,source_task_id,due_date,interval_days,interval_index,duration_min,status,history,remember_cnt,fuzzy_cnt,forgot_cnt,word_key) VALUES (20,'plan-flow','p-flow',20,'{{TODAY}}',1,0,3,'pending','[]',0,0,0,'')",
+    "INSERT INTO reviews (id,plan_id,profile_id,source_task_id,due_date,interval_days,interval_index,duration_min,status,history,remember_cnt,fuzzy_cnt,forgot_cnt,word_key) VALUES (21,'plan-flow','p-flow',20,'{{TOMORROW}}',1,0,3,'pending','[]',0,0,0,'merge词')",
+    "INSERT INTO reviews (id,plan_id,profile_id,source_task_id,due_date,interval_days,interval_index,duration_min,status,history,remember_cnt,fuzzy_cnt,forgot_cnt,word_key) VALUES (22,'plan-flow','p-flow',20,'{{DAY3}}',1,0,3,'pending','[]',0,0,0,'merge词')"
+  ],
+  "cases": [
+    {
+      "name": "plan/info",
+      "method": "GET",
+      "path": "/api/plan/info",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "plan/info missing",
+      "method": "GET",
+      "path": "/api/plan/info",
+      "params": {
+        "profile_id": "p-none"
+      }
+    },
+    {
+      "name": "plan/today",
+      "method": "GET",
+      "path": "/api/plan/today",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "plan/calendar",
+      "method": "GET",
+      "path": "/api/plan/calendar",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "stats/summary",
+      "method": "GET",
+      "path": "/api/stats/summary",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "stats/report",
+      "method": "GET",
+      "path": "/api/stats/report",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "study/progress",
+      "method": "GET",
+      "path": "/api/study/progress",
+      "params": {
+        "profile_id": "p-kids",
+        "media_id": "test-media"
+      }
+    },
+    {
+      "name": "study/progress/task",
+      "method": "GET",
+      "path": "/api/study/progress/task/1",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "study/progress/document/task",
+      "method": "GET",
+      "path": "/api/study/progress/document/task/3",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "profiles list",
+      "method": "GET",
+      "path": "/api/profiles"
+    },
+    {
+      "name": "words list",
+      "method": "GET",
+      "path": "/api/words",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "admin health",
+      "method": "GET",
+      "path": "/api/admin/health"
+    },
+    {
+      "name": "admin users",
+      "method": "GET",
+      "path": "/api/admin/users"
+    },
+    {
+      "name": "admin review-pool get",
+      "method": "GET",
+      "path": "/api/admin/review-pool"
+    },
+    {
+      "name": "admin plan-lock get",
+      "method": "GET",
+      "path": "/api/admin/plan-lock",
+      "params": {
+        "profile_id": "p-kids"
+      }
+    },
+    {
+      "name": "admin review-pool clamp max",
+      "method": "POST",
+      "path": "/api/admin/review-pool",
+      "body": {
+        "review_pool_min": 999
+      }
+    },
+    {
+      "name": "admin review-pool clamp min",
+      "method": "POST",
+      "path": "/api/admin/review-pool",
+      "body": {
+        "review_pool_min": -5
+      }
+    },
+    {
+      "name": "admin plan-lock set",
+      "method": "POST",
+      "path": "/api/admin/plan-lock",
+      "body": {
+        "profile_id": "p-kids",
+        "locked": true
+      }
+    },
+    {
+      "name": "admin plan-lock unset",
+      "method": "POST",
+      "path": "/api/admin/plan-lock",
+      "body": {
+        "profile_id": "p-kids",
+        "locked": false
+      }
+    },
+    {
+      "name": "admin plan-lock missing",
+      "method": "POST",
+      "path": "/api/admin/plan-lock",
+      "body": {
+        "profile_id": "p-none",
+        "locked": true
+      }
+    },
+    {
+      "name": "profiles update",
+      "method": "PATCH",
+      "path": "/api/profiles/p-amy",
+      "body": {
+        "name": "改名",
+        "color": "green"
+      }
+    },
+    {
+      "name": "profiles delete missing",
+      "method": "DELETE",
+      "path": "/api/profiles/p-none",
+      "params": {
+        "confirm": "任意"
+      }
+    },
+    {
+      "name": "profiles delete bad confirm",
+      "method": "DELETE",
+      "path": "/api/profiles/p-amy",
+      "params": {
+        "confirm": "错的"
+      }
+    },
+    {
+      "name": "profiles delete third",
+      "method": "DELETE",
+      "path": "/api/profiles/p-third",
+      "params": {
+        "confirm": "小三"
+      }
+    },
+    {
+      "name": "profiles delete",
+      "method": "DELETE",
+      "path": "/api/profiles/p-amy",
+      "params": {
+        "confirm": "改名"
+      }
+    },
+    {
+      "name": "profiles delete last one",
+      "method": "DELETE",
+      "path": "/api/profiles/p-kids",
+      "params": {
+        "confirm": "可可"
+      }
+    },
+    {
+      "name": "profiles create",
+      "method": "POST",
+      "path": "/api/profiles",
+      "body": {
+        "name": "测试档案",
+        "color": "blue"
+      }
+    },
+    {
+      "name": "profiles create empty",
+      "method": "POST",
+      "path": "/api/profiles",
+      "body": {
+        "name": "  ",
+        "color": "blue"
+      }
+    },
+    {
+      "name": "words known",
+      "method": "POST",
+      "path": "/api/words/known",
+      "body": {
+        "profile_id": "p-kids",
+        "word": "测试词",
+        "tier": "",
+        "date": "{{TODAY}}",
+        "source_task_id": 0,
+        "note": ""
+      }
+    },
+    {
+      "name": "words known again (idempotent)",
+      "method": "POST",
+      "path": "/api/words/known",
+      "body": {
+        "profile_id": "p-kids",
+        "word": "测试词",
+        "tier": "",
+        "date": "{{TODAY}}",
+        "source_task_id": 0,
+        "note": ""
+      }
+    },
+    {
+      "name": "words unmark",
+      "method": "DELETE",
+      "path": "/api/words/known",
+      "body": {
+        "profile_id": "p-kids",
+        "word": "测试词"
+      }
+    },
+    {
+      "name": "review defer missing",
+      "method": "POST",
+      "path": "/api/reviews/999/defer",
+      "params": {
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "review defer ok",
+      "method": "POST",
+      "path": "/api/reviews/1/defer",
+      "params": {
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "review defer keeps history",
+      "method": "POST",
+      "path": "/api/reviews/2/defer",
+      "params": {
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "review defer again",
+      "method": "POST",
+      "path": "/api/reviews/1/defer",
+      "params": {
+        "date": "{{TOMORROW}}"
+      }
+    },
+    {
+      "name": "study log complete missing task",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "complete",
+        "task_id": 999
+      }
+    },
+    {
+      "name": "study log complete demo task",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "complete",
+        "task_id": 11
+      }
+    },
+    {
+      "name": "study log complete with word bundle",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "complete",
+        "task_id": 10,
+        "mastery": "easy"
+      }
+    },
+    {
+      "name": "study log complete again idempotent",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "complete",
+        "task_id": 10
+      }
+    },
+    {
+      "name": "study log partial",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "partial",
+        "task_id": 3,
+        "note": "部分完成"
+      }
+    },
+    {
+      "name": "study log review missing",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "review",
+        "review_id": 999
+      }
+    },
+    {
+      "name": "study log review remember",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "review",
+        "review_id": 10,
+        "result": "remember"
+      }
+    },
+    {
+      "name": "study log review fuzzy",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "review",
+        "review_id": 10,
+        "result": "fuzzy"
+      }
+    },
+    {
+      "name": "study log review forgot",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "review",
+        "review_id": 10,
+        "result": "forgot"
+      }
+    },
+    {
+      "name": "study log review already graduated",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "review",
+        "review_id": 11,
+        "result": "fuzzy"
+      }
+    },
+    {
+      "name": "study log review duplicate",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "review",
+        "review_id": 12,
+        "result": "remember"
+      }
+    },
+    {
+      "name": "study log generic skip",
+      "method": "POST",
+      "path": "/api/study/log",
+      "body": {
+        "date": "{{TODAY}}",
+        "action": "skip",
+        "task_id": 3,
+        "note": "跳过投稿"
+      }
+    },
+    {
+      "name": "slot task missing",
+      "method": "PATCH",
+      "path": "/api/plan/slot/999",
+      "body": {
+        "type": "task",
+        "action": "defer",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "slot review defer",
+      "method": "PATCH",
+      "path": "/api/plan/slot/20",
+      "body": {
+        "type": "review",
+        "action": "defer",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "slot review complete rejected",
+      "method": "PATCH",
+      "path": "/api/plan/slot/21",
+      "body": {
+        "type": "review",
+        "action": "complete",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "slot task complete",
+      "method": "PATCH",
+      "path": "/api/plan/slot/20",
+      "body": {
+        "type": "task",
+        "action": "complete",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "slot demo complete rejected",
+      "method": "PATCH",
+      "path": "/api/plan/slot/22",
+      "body": {
+        "type": "task",
+        "action": "complete",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "slot skip word bundle",
+      "method": "PATCH",
+      "path": "/api/plan/slot/23",
+      "body": {
+        "type": "task",
+        "action": "skip",
+        "date": "{{TODAY}}",
+        "note": "已会"
+      }
+    },
+    {
+      "name": "slot skip idempotent",
+      "method": "PATCH",
+      "path": "/api/plan/slot/23",
+      "body": {
+        "type": "task",
+        "action": "skip",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "slot explicit date defer",
+      "method": "PATCH",
+      "path": "/api/plan/slot/24",
+      "body": {
+        "type": "task",
+        "action": "defer",
+        "date": "{{DAY3}}"
+      }
+    },
+    {
+      "name": "slot defer L1 with dependency",
+      "method": "PATCH",
+      "path": "/api/plan/slot/21",
+      "body": {
+        "type": "task",
+        "action": "defer",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "progress missing task",
+      "method": "POST",
+      "path": "/api/study/progress",
+      "body": {
+        "profile_id": "p-flow",
+        "task_id": 999,
+        "date": "{{TODAY}}",
+        "duration_sec": 600,
+        "effective_sec": 600
+      }
+    },
+    {
+      "name": "progress video complete",
+      "method": "POST",
+      "path": "/api/study/progress",
+      "body": {
+        "profile_id": "p-flow",
+        "task_id": 30,
+        "date": "{{TODAY}}",
+        "duration_sec": 600,
+        "effective_sec": 600,
+        "position_sec": 600,
+        "playback_rate": 1.0,
+        "event": "progress"
+      }
+    },
+    {
+      "name": "progress rate blocked",
+      "method": "POST",
+      "path": "/api/study/progress",
+      "body": {
+        "profile_id": "p-flow",
+        "task_id": 32,
+        "date": "{{TODAY}}",
+        "duration_sec": 600,
+        "effective_sec": 600,
+        "playback_rate": 2.0,
+        "event": "progress"
+      }
+    },
+    {
+      "name": "progress short duration fallback",
+      "method": "POST",
+      "path": "/api/study/progress",
+      "body": {
+        "profile_id": "p-flow",
+        "task_id": 32,
+        "date": "{{TODAY}}",
+        "duration_sec": 2,
+        "effective_sec": 2,
+        "playback_rate": 1.0,
+        "event": "progress"
+      }
+    },
+    {
+      "name": "progress video ended first",
+      "method": "POST",
+      "path": "/api/study/progress",
+      "body": {
+        "profile_id": "p-flow",
+        "task_id": 30,
+        "date": "{{TODAY}}",
+        "duration_sec": 600,
+        "effective_sec": 600,
+        "playback_rate": 1.0,
+        "event": "ended"
+      }
+    },
+    {
+      "name": "progress video ended second",
+      "method": "POST",
+      "path": "/api/study/progress",
+      "body": {
+        "profile_id": "p-flow",
+        "task_id": 30,
+        "date": "{{TODAY}}",
+        "duration_sec": 600,
+        "effective_sec": 600,
+        "playback_rate": 1.0,
+        "event": "ended"
+      }
+    },
+    {
+      "name": "recalculate no plan",
+      "method": "POST",
+      "path": "/api/plan/recalculate",
+      "params": {
+        "profile_id": "p-none",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "recalculate full",
+      "method": "POST",
+      "path": "/api/plan/recalculate",
+      "params": {
+        "profile_id": "p-flow",
+        "date": "{{TODAY}}"
+      }
+    },
+    {
+      "name": "plan/format missing",
+      "method": "POST",
+      "path": "/api/admin/plan/format",
+      "body": {
+        "profile_id": "p-none",
+        "confirm": true
+      }
+    },
+    {
+      "name": "plan/format no confirm",
+      "method": "POST",
+      "path": "/api/admin/plan/format",
+      "body": {
+        "profile_id": "p-kids",
+        "confirm": false
+      }
+    },
+    {
+      "name": "maint tasks missing",
+      "method": "POST",
+      "path": "/api/admin/maintenance/tasks",
+      "body": {
+        "profile_id": "p-none",
+        "confirm": true
+      }
+    },
+    {
+      "name": "maint tasks no confirm",
+      "method": "POST",
+      "path": "/api/admin/maintenance/tasks",
+      "body": {
+        "profile_id": "p-kids",
+        "confirm": false
+      }
+    },
+    {
+      "name": "maint reviews no confirm",
+      "method": "POST",
+      "path": "/api/admin/maintenance/reviews",
+      "body": {
+        "profile_id": "p-kids",
+        "confirm": false
+      }
+    },
+    {
+      "name": "maint mastery no confirm",
+      "method": "POST",
+      "path": "/api/admin/maintenance/mastery",
+      "body": {
+        "profile_id": "p-kids",
+        "confirm": false
+      }
+    },
+    {
+      "name": "maint tasks purge",
+      "method": "POST",
+      "path": "/api/admin/maintenance/tasks",
+      "body": {
+        "profile_id": "p-kids",
+        "confirm": true
+      }
+    },
+    {
+      "name": "maint reviews rebuild",
+      "method": "POST",
+      "path": "/api/admin/maintenance/reviews",
+      "body": {
+        "profile_id": "p-kids",
+        "confirm": true
+      }
+    },
+    {
+      "name": "maint mastery reset",
+      "method": "POST",
+      "path": "/api/admin/maintenance/mastery",
+      "body": {
+        "profile_id": "p-kids",
+        "confirm": true
+      }
+    },
+    {
+      "name": "plan/format wipe",
+      "method": "POST",
+      "path": "/api/admin/plan/format",
+      "body": {
+        "profile_id": "p-kids",
+        "confirm": true
+      }
+    }
+  ]
+}
